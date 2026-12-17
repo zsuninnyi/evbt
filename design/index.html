@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Az ÉN Angolom — design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #1b1422;
+    --plum: #3c2a4e;
+    --plum-deep: #24162f;
+    --slate: #6d6576;
+    --line: #e6dfd4;
+    --paper: #f4efe6;
+    --card: #fffdf9;
+    --coral: #e15b38;
+    --coral-deep: #c44728;
+    --gold: #e8b15c;
+    --teal: #2c6d68;
+    --teal-soft: #e5f3f1;
+    --shadow: 0 18px 40px rgba(36, 22, 47, 0.12);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: Outfit, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    min-height: 100vh;
+  }
+  a { color: inherit; }
+  button, input, textarea, select { font: inherit; }
+  .site-header {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; padding: 14px 28px;
+    background: rgba(244, 239, 230, 0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid transparent;
+  }
+  .site-header.solid { border-bottom-color: var(--line); }
+  .brand {
+    font-family: Fraunces, serif;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+    font-size: 1.15rem;
+  }
+  .brand em { font-style: normal; color: var(--coral); }
+  nav.main { display: flex; gap: 18px; align-items: center; }
+  nav.main a { text-decoration: none; color: var(--plum); font-weight: 500; font-size: 0.95rem; }
+  nav.main a.active { color: var(--coral-deep); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 999px; padding: 12px 20px;
+    text-decoration: none; cursor: pointer; font-weight: 600;
+  }
+  .btn.primary { background: var(--coral); color: white; }
+  .btn.primary:hover { background: var(--coral-deep); }
+  .btn.ghost { background: transparent; color: white; border: 1px solid rgba(255,255,255,.55); }
+  .btn.ink { background: var(--ink); color: white; }
+  .btn.quiet { background: white; color: var(--plum); border: 1px solid var(--line); }
+  .hero {
+    margin: 0 16px 28px;
+    border-radius: 28px;
+    min-height: 78vh;
+    background:
+      radial-gradient(900px 420px at 50% 18%, rgba(225, 91, 56, 0.28), transparent 60%),
+      linear-gradient(165deg, #4a355f 0%, #2a1d38 42%, #3d4452 100%);
+    color: white;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 72px 20px 56px;
+    position: relative;
+  }
+  .hero .eyebrow {
+    position: absolute; top: 22px; right: 22px;
+  }
+  .hero h1 {
+    font-family: Fraunces, serif;
+    font-weight: 500;
+    font-size: clamp(2.6rem, 6vw, 4.6rem);
+    letter-spacing: -0.04em;
+    margin: 0 0 12px;
+    max-width: 14ch;
+  }
+  .hero p.lead { max-width: 42ch; color: rgba(255,255,255,.82); font-size: 1.15rem; margin: 0 0 28px; }
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .features {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    width: min(980px, 100%); margin-top: 48px;
+  }
+  .feature {
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 16px; padding: 18px 16px; text-align: left;
+  }
+  .feature strong { display: block; margin-bottom: 6px; }
+  .feature span { color: rgba(255,255,255,.75); font-size: 0.92rem; line-height: 1.45; }
+  section.block { width: min(980px, calc(100% - 32px)); margin: 0 auto 64px; }
+  section.block h2 {
+    font-family: Fraunces, serif; font-weight: 500; letter-spacing: -0.03em;
+    font-size: clamp(1.8rem, 3vw, 2.5rem); text-align: center; margin: 0 0 10px;
+  }
+  .sub { text-align: center; color: var(--slate); max-width: 58ch; margin: 0 auto 28px; line-height: 1.5; }
+  .split { display: grid; grid-template-columns: 1.1fr .9fr; gap: 28px; align-items: start; }
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 22px;
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+  }
+  .card h3 { margin: 0 0 8px; font-family: Fraunces, serif; font-weight: 500; }
+  .card p { margin: 0; color: #3d3646; line-height: 1.55; }
+  .offer-list { display: grid; gap: 14px; }
+  footer.site {
+    border-top: 1px solid var(--line);
+    padding: 28px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    color: var(--slate); font-size: 0.92rem;
+  }
+  .page { display: none; }
+  .page.on { display: block; }
+  .page-hero {
+    padding: 36px 28px 8px;
+    width: min(980px, 100%); margin: 0 auto;
+  }
+  .page-hero h1 { font-family: Fraunces, serif; font-weight: 500; letter-spacing: -0.03em; font-size: 2.4rem; margin: 0 0 8px; }
+  .week { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .day { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px; min-height: 220px; }
+  .day h3 { margin: 0 0 10px; font-size: 0.95rem; color: var(--slate); font-weight: 600; }
+  .slot {
+    display: block; width: 100%; text-align: left; margin-bottom: 8px;
+    background: var(--teal-soft); color: var(--teal); border: 0; border-radius: 10px;
+    padding: 10px 12px; cursor: pointer; font-weight: 600;
+  }
+  .slot.on { background: var(--teal); color: white; }
+  .empty { color: #b3abba; font-size: 0.9rem; }
+  form.stack { display: grid; gap: 12px; }
+  label { display: grid; gap: 6px; font-size: 0.9rem; font-weight: 600; }
+  input, textarea {
+    border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px; background: white;
+  }
+  .note { background: #fff6ea; border-radius: 12px; padding: 12px 14px; color: #6a4a22; font-size: 0.92rem; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .pill { border-radius: 999px; padding: 6px 10px; background: white; border: 1px solid var(--line); font-size: 0.85rem; }
+  .pill.warn { background: #fff1ea; color: var(--coral-deep); border-color: transparent; }
+  .pill.ok { background: var(--teal-soft); color: var(--teal); border-color: transparent; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
+  .row-actions { display: flex; gap: 6px; }
+  .row-actions button { border: 0; background: var(--paper); border-radius: 8px; padding: 6px 8px; cursor: pointer; }
+  .exercise { display: grid; grid-template-columns: 1.2fr .8fr; gap: 18px; }
+  .bubble-wrap { position: relative; display: inline-block; }
+  .bubble {
+    display: none; position: absolute; left: 0; top: calc(100% + 8px); width: 260px;
+    background: var(--ink); color: white; border-radius: 14px; padding: 12px 14px;
+    font-size: 0.9rem; line-height: 1.45; z-index: 3;
+  }
+  .bubble-wrap:hover .bubble, .bubble-wrap.open .bubble { display: block; }
+  .task {
+    display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: 16px;
+    background: white; border: 1px solid var(--line); margin-bottom: 10px; cursor: pointer;
+    transition: transform .18s ease;
+  }
+  .task:hover { transform: translateY(-3px); }
+  .thumb {
+    width: 72px; height: 72px; border-radius: 14px; display: grid; place-items: center;
+    font-size: 1.6rem; flex: none;
+  }
+  .mic {
+    margin-left: auto; width: 36px; height: 36px; border-radius: 50%;
+    background: var(--coral); color: white; display: none; place-items: center; font-size: 0.9rem;
+  }
+  .task.said .mic { display: grid; }
+  .admin-nav { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  .admin-nav a { text-decoration: none; padding: 8px 12px; border-radius: 999px; background: white; border: 1px solid var(--line); font-size: 0.9rem; }
+  .admin-nav a.active { background: var(--ink); color: white; border-color: var(--ink); }
+  .toast {
+    display: none; margin-top: 12px; background: var(--teal-soft); color: var(--teal);
+    border-radius: 12px; padding: 12px;
+  }
+  @media (max-width: 860px) {
+    .features, .split, .week, .exercise { grid-template-columns: 1fr; }
+    nav.main .hide-sm { display: none; }
+    .hero { min-height: auto; padding-top: 88px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header" id="header">
+  <a class="brand" href="#/" data-route="/">Az <em>ÉN</em> Angolom</a>
+  <nav class="main" id="nav"></nav>
+</header>
+<main id="app"></main>
+<footer class="site">
+  <div>Az ÉN Angolom · online és személyes órák · Europe/Budapest</div>
+  <div>hello@enangolom.hu · a foglalás kérés, a tanár hagyja jóvá</div>
+</footer>
+<script>
+const routes = {
+  "/": home,
+  "/teach": teach,
+  "/about": about,
+  "/contact": contact,
+  "/book": book,
+  "/login": login,
+  "/portal": portal,
+  "/portal/exercises/1": exercise,
+  "/admin": admin,
+  "/admin/reservations": reservations,
+};
+
+const publicNav = [
+  ["/teach", "Tanítás"],
+  ["/about", "Rólam"],
+  ["/contact", "Kapcsolat"],
+  ["/book", "Időpont"],
+  ["/login", "Tanulói oldal"],
+];
+
+function path() {
+  const h = location.hash.replace(/^#/, "") || "/";
+  return h.split("?")[0];
+}
+
+function link(href, label, cls = "") {
+  const active = path() === href ? " active" : "";
+  return `<a class="${cls}${active}" href="#${href}" data-route="${href}">${label}</a>`;
+}
+
+function renderNav() {
+  const p = path();
+  const header = document.getElementById("header");
+  header.classList.toggle("solid", p !== "/");
+  if (p.startsWith("/admin")) {
+    document.getElementById("nav").innerHTML =
+      link("/admin", "Áttekintés") + link("/admin/reservations", "Foglalások") + link("/", "Kijelentkezés");
+    return;
+  }
+  if (p.startsWith("/portal")) {
+    document.getElementById("nav").innerHTML =
+      link("/portal", "Portál") + link("/book", "Időpontkérés") + link("/", "Kijelentkezés");
+    return;
+  }
+  document.getElementById("nav").innerHTML = publicNav.map(([h, l], i) => {
+    if (i >= 3) return `<span class="hide-sm">${link(h, l, i === 4 ? "btn ink" : "")}</span>`;
+    return `<span class="hide-sm">${link(h, l)}</span>`;
+  }).join("") + link("/book", "Időpont", "btn primary");
+}
+
+function mount(html) {
+  document.getElementById("app").innerHTML = html;
+  renderNav();
+  window.scrollTo(0, 0);
+}
+
+function home() {
+  mount(`
+    <div class="hero">
+      <a class="btn ghost eyebrow" href="#/teach">online angol</a>
+      <h1>Az ÉN Angolom</h1>
+      <p class="lead">A bemutatkozó szöveg ide kerül. Középen, a sötétlila–szürke háttéren, amíg a végleges mondat meg nem érkezik.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#/book">Időpont</a>
+        <a class="btn ghost" href="#/login">Tanulói oldal</a>
+      </div>
+      <div class="features">
+        <div class="feature"><strong>Egyszerű órafoglalás</strong><span>Csak a szabad idők látszanak. Kiválasztod, kéred, a tanár jóváhagyja.</span></div>
+        <div class="feature"><strong>Személyre szabott órák</strong><span>A szintedre, a célodra, a tempódra. Nem egy kész tanmenet mindenkinek.</span></div>
+        <div class="feature"><strong>Beszédfejlesztés és interaktív feladatok</strong><span>Órán beszélünk. Otthon rövid, mozgó feladatokon gyakorolsz.</span></div>
+      </div>
+    </div>
+    <section class="block">
+      <h2>Mit nyújt neked az ÉN Angolom?</h2>
+      <p class="sub">Bemutatkozás. Pár mondat arról, kinek szól az óra, és hogyan indul egy közös munka.</p>
+      <div class="split">
+        <div class="offer-list">
+          <article class="card">
+            <h3>Interaktív feladatok animált magyarázatokkal</h3>
+            <p>Ez a rész elmondja, mi ez és mit lehet itt csinálni. A feladatos oldalra visz, magát a feladatot nem helyettesíti.</p>
+            <p style="margin-top:12px"><a href="#/portal/exercises/1">Megnézem a feladatokat</a></p>
+          </article>
+          <article class="card" id="elso">
+            <h3>Első beszélgetés ingyen</h3>
+            <p>Szintfelmérés, célok, tudnivalók. Körülbelül 30 perces alkalom. Kötelezettség nélkül.</p>
+            <p style="margin-top:12px"><a class="btn primary" href="#/book">Időpontot kérek</a></p>
+          </article>
+        </div>
+        <aside class="card">
+          <h3>Hogyan működik</h3>
+          <p>1. Kiválasztasz egy szabad időt.<br>2. A kérés függőben marad.<br>3. A tanár jóváhagyja, elutasítja, vagy törli.<br>4. Jóváhagyás után óra. Utána feladatok a tanulói oldalon.</p>
+        </aside>
+      </div>
+    </section>
+  `);
+}
+
+function teach() {
+  mount(`
+    <div class="page-hero"><h1>Tanítás</h1><p class="sub" style="margin-left:0;text-align:left">Nyelvek, szintek, az óra menete. Ez magyarázó oldal, linkkel a foglaláshoz és a feladatokhoz.</p></div>
+    <section class="block split">
+      <div class="card"><h3>Angol, a te szinteden</h3><p>Kezdőtől a magabiztos beszédig. Az óra online vagy személyesen, a tanár időzónájában (Europe/Budapest), 50 perces egységekben.</p></div>
+      <div class="card"><h3>Egy óra</h3><p>Beszélgetés, egy nyelvtani pont, aztán egy feladat, amit otthon befejezhetsz. Az első alkalom körülbelül 30 perc, ingyen.</p><p style="margin-top:14px"><a class="btn primary" href="#/book">Szabad időpontok</a></p></div>
+    </section>
+  `);
+}
+
+function about() {
+  mount(`
+    <div class="page-hero"><h1>Rólam</h1><p class="sub" style="margin-left:0;text-align:left">Rövid életrajz és gyakorlati tudnivalók. A végleges szöveg a tanár saját mondata lesz.</p></div>
+    <section class="block split">
+      <article class="card"><h3>A tanár</h3><p>Angolt tanítok, egy embernek egyszerre. Az órák online vagy személyesen zajlanak. A magyarázat magyarul indul, aztán egyre több az angol.</p></article>
+      <article class="card"><h3>Gyakorlati részletek</h3><p>Időzóna: Europe/Budapest. Órahossz: 50 perc. Foglalási ablak: 28 nap. Fizetés és videóhívás-link ebben a változatban még nincs.</p></article>
+    </section>
+  `);
+}
+
+function contact() {
+  mount(`
+    <div class="page-hero"><h1>Kapcsolat</h1><p class="sub" style="margin-left:0;text-align:left">Név, email, üzenet. A tanár az adminban olvassa. Emailküldés csak akkor megy ki, ha be van állítva.</p></div>
+    <section class="block" style="max-width:560px">
+      <form class="card stack" id="contact-form">
+        <label>Név<input name="name" required /></label>
+        <label>Email<input type="email" name="email" required /></label>
+        <label>Üzenet<textarea name="message" rows="5" required></textarea></label>
+        <button class="btn primary" type="submit">Elküldöm</button>
+        <div class="toast" id="toast">Megérkezett. A tanár az admin üzenetei között látja.</div>
+      </form>
+    </section>
+  `);
+  document.getElementById("contact-form").onsubmit = (e) => {
+    e.preventDefault();
+    document.getElementById("toast").style.display = "block";
+  };
+}
+
+const days = [
+  ["Hétfő", []],
+  ["Kedd", ["13:45", "15:00"]],
+  ["Szerda", ["10:10", "13:45", "15:00"]],
+  ["Csütörtök", ["10:10", "13:45", "15:00"]],
+  ["Péntek", []],
+];
+
+function book() {
+  const student = sessionStorage.getItem("role") === "student";
+  mount(`
+    <div class="page-hero">
+      <h1>Foglalás</h1>
+      <p class="sub" style="margin-left:0;text-align:left">Csak a foglalható időpontok. Üres nap üresen marad. A kérés addig függőben van, amíg a tanár nem dönt.</p>
+      <div class="pills">
+        <span class="pill">Hogyan működik?</span>
+        <span class="pill">Lemondás és módosítás jóváhagyott óránál</span>
+        <span class="pill">${student ? "Bejelentkezve: a név és az email a fiókból jön" : "Vendég: név és email kell"}</span>
+      </div>
+    </div>
+    <section class="block">
+      <div class="week" id="week">
+        ${days.map(([name, slots], di) => `
+          <div class="day">
+            <h3>${name}</h3>
+            ${slots.length ? slots.map((t, si) => `<button class="slot" data-slot="${di}-${si}">${t}</button>`).join("") : `<div class="empty">nincs szabad idő</div>`}
+          </div>`).join("")}
+      </div>
+      <form class="card stack" id="book-form" style="margin-top:18px">
+        <div class="note" id="picked">Válassz egy időpontot a naptárból.</div>
+        ${student ? `<label>Megjegyzés, ha van<textarea name="note" rows="3" placeholder="opcionális"></textarea></label>` : `
+          <label>Név<input name="name" required /></label>
+          <label>Email<input type="email" name="email" required /></label>
+          <label>Megjegyzés<textarea name="note" rows="3" placeholder="opcionális"></textarea></label>
+        `}
+        <button class="btn primary" type="submit">Kérem az időpontot</button>
+        <div class="toast" id="toast"></div>
+      </form>
+    </section>
+  `);
+  let picked = null;
+  document.querySelectorAll(".slot").forEach((b) => {
+    b.onclick = () => {
+      document.querySelectorAll(".slot").forEach((x) => x.classList.remove("on"));
+      b.classList.add("on");
+      picked = b.textContent;
+      document.getElementById("picked").textContent = `Kiválasztva: ${picked}. Ez még kérés, nem visszaigazolás.`;
+    };
+  });
+  document.getElementById("book-form").onsubmit = (e) => {
+    e.preventDefault();
+    const toast = document.getElementById("toast");
+    toast.style.display = "block";
+    toast.textContent = picked
+      ? `${picked} függőben. Email mindkettőtöknek, ha a küldés be van állítva. Ha közben elfoglalják, a rendszer szól.`
+      : "Előbb válassz időpontot.";
+  };
+}
+
+function login() {
+  mount(`
+    <div class="page-hero"><h1>Belépés</h1><p class="sub" style="margin-left:0;text-align:left">Tanár és diák ugyanitt. Az első belépés után a diák csak a jelszót cserélheti, amíg az ideiglenes jelszó él.</p></div>
+    <section class="block" style="max-width:460px">
+      <form class="card stack" id="login-form">
+        <label>Email<input type="email" value="diak@example.com" required /></label>
+        <label>Jelszó<input type="password" value="••••••••" required /></label>
+        <button class="btn primary" type="submit">Belépek a tanulói oldalra</button>
+        <button class="btn quiet" type="button" id="as-teacher">Tanárként az adminba</button>
+      </form>
+    </section>
+  `);
+  document.getElementById("login-form").onsubmit = (e) => {
+    e.preventDefault();
+    sessionStorage.setItem("role", "student");
+    location.hash = "#/portal";
+  };
+  document.getElementById("as-teacher").onclick = () => {
+    sessionStorage.setItem("role", "teacher");
+    location.hash = "#/admin";
+  };
+}
+
+function portal() {
+  mount(`
+    <div class="page-hero"><h1>Tanulói oldal</h1><p class="sub" style="margin-left:0;text-align:left">A saját óráid és a kiosztott feladatok. Időpontot a foglaló oldalon kérsz, név és email nélkül.</p></div>
+    <section class="block split">
+      <article class="card">
+        <h3>Órakérések</h3>
+        <table>
+          <tr><td>Kedd 15:00</td><td><span class="pill warn">függőben</span></td></tr>
+          <tr><td>Szerda 10:10</td><td><span class="pill ok">jóváhagyva</span></td></tr>
+          <tr><td>Csütörtök 13:45</td><td><span class="pill">elutasítva</span></td></tr>
+        </table>
+        <p style="margin-top:14px"><a class="btn primary" href="#/book">Új időpont</a></p>
+      </article>
+      <article class="card">
+        <h3>Feladatok</h3>
+        <a class="task" href="#/portal/exercises/1" style="text-decoration:none;color:inherit">
+          <div class="thumb" style="background:#ffe8df">Aa</div>
+          <div><strong>Rövid válaszok</strong><br><span style="color:var(--slate)">kiosztva · short_text</span></div>
+        </a>
+        <p style="margin-top:8px"><a href="#/portal/password">Ideiglenes jelszó cseréje</a></p>
+      </article>
+    </section>
+  `);
+}
+
+function exercise() {
+  mount(`
+    <div class="page-hero">
+      <h1>Feladat</h1>
+      <p class="sub" style="margin-left:0;text-align:left">Először egy rövid magyarázat. A buborék csak fölévitelre vagy koppintásra látszik. Utána jönnek a konkrét feladatok.</p>
+    </div>
+    <section class="block exercise">
+      <div>
+        <article class="card">
+          <h3>Present simple</h3>
+          <p>Szokást mondunk vele. <span class="bubble-wrap" id="tip">I work<span class="bubble">work: he/she/it után -s. I work, she works. Koppintásra is kinyílik.</span></span> every day.</p>
+        </article>
+        <div style="height:14px"></div>
+        <div class="task" data-say="1">
+          <div class="thumb" style="background:#d9f3ea">🗣</div>
+          <div><strong>Mondd ki</strong><br><span style="color:var(--slate)">Rávitelsz: a kép megmozdul. Kattintasz: kimondja.</span></div>
+          <div class="mic">🎤</div>
+        </div>
+        <div class="task">
+          <div class="thumb" style="background:#fff1cc">✎</div>
+          <div style="flex:1"><strong>Rövid válasz</strong><br><input placeholder="Írd ide a mondatot" style="margin-top:8px;width:100%" /></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn quiet" type="button">Piszkozat</button>
+          <button class="btn primary" type="button" id="send">Beküldöm</button>
+        </div>
+        <div class="toast" id="toast">Beküldve. Innentől csak olvasható. A pont és a visszajelzés üres, amíg a tanár nem írja meg.</div>
+      </div>
+      <aside class="card">
+        <h3>Állapot</h3>
+        <p>kiosztva → folyamatban, ha piszkozat van → beküldve. Ismeretlen blokktípusnál külön „még nem támogatott” állapot jelenik meg.</p>
+      </aside>
+    </section>
+  `);
+  const tip = document.getElementById("tip");
+  tip.onclick = () => tip.classList.toggle("open");
+  document.querySelector("[data-say]").onclick = (e) => e.currentTarget.classList.add("said");
+  document.getElementById("send").onclick = () => { document.getElementById("toast").style.display = "block"; };
+}
+
+function admin() {
+  mount(`
+    <div class="page-hero"><h1>Admin</h1>
+      <div class="admin-nav">
+        ${["/admin","Áttekintés","/admin/availability","Elérhetőség","/admin/reservations","Foglalások","/admin/messages","Üzenetek","/admin/students","Diákok","/admin/exercises","Feladatok"].reduce((html, item, i, arr) => i % 2 ? html : html + `<a class="${item === "/admin" ? "active" : ""}" href="#${item}">${arr[i+1]}</a>`, "")}
+      </div>
+    </div>
+    <section class="block" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+      <article class="card"><h3>3</h3><p>függő kérés</p></article>
+      <article class="card"><h3>2</h3><p>olvasatlan üzenet</p></article>
+      <article class="card"><h3>1</h3><p>piszkozat feladat</p></article>
+    </section>
+  `);
+}
+
+function reservations() {
+  const rows = [
+    ["Kedd 13:45", "Nagy Anna", "függő", true],
+    ["Kedd 15:00", "Kiss Bence", "függő", true],
+    ["Szerda 10:10", "diák fiók", "jóváhagyva", false],
+  ];
+  mount(`
+    <div class="page-hero"><h1>Hét nézet</h1><p class="sub" style="margin-left:0;text-align:left">Függő kérés: jóváhagyás, elutasítás, törlés. Jóváhagyott óra: teljesített vagy törlés. Az elutasított nem foglalja az időt.</p></div>
+    <section class="block card">
+      <table>
+        <tr><th>Idő</th><th>Ki kérte</th><th>Állapot</th><th></th></tr>
+        ${rows.map((r, i) => `<tr>
+          <td>${r[0]}</td><td>${r[1]}</td><td id="st-${i}">${r[2]}</td>
+          <td class="row-actions">${r[3]
+            ? `<button data-act="confirmed" data-i="${i}">Jóváhagy</button><button data-act="denied" data-i="${i}">Elutasít</button><button data-act="gone" data-i="${i}">Töröl</button>`
+            : `<button data-act="completed" data-i="${i}">Teljesített</button><button data-act="gone" data-i="${i}">Töröl</button>`}
+          </td></tr>`).join("")}
+      </table>
+    </section>
+  `);
+  document.querySelectorAll("[data-act]").forEach((b) => {
+    b.onclick = () => {
+      const cell = document.getElementById("st-" + b.dataset.i);
+      cell.textContent = b.dataset.act === "gone" ? "törölve, az idő újra szabad" : ({confirmed:"jóváhagyva", denied:"elutasítva, az idő szabad", completed:"teljesített"})[b.dataset.act];
+    };
+  });
+}
+
+function draw() {
+  const fn = routes[path()] || home;
+  fn();
+}
+window.addEventListener("hashchange", draw);
+draw();
+</script>
+</body>
+</html>
