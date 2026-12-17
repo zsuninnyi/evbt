@@ -176,12 +176,27 @@
   .admin-nav { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
   .admin-nav a { text-decoration: none; padding: 8px 12px; border-radius: 999px; background: white; border: 1px solid var(--line); font-size: 0.9rem; }
   .admin-nav a.active { background: var(--ink); color: white; border-color: var(--ink); }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px; }
+  .choice {
+    display: block; text-decoration: none; background: var(--card);
+    border: 1px solid var(--line); border-radius: 16px; padding: 16px 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .choice strong { display: block; font-family: Fraunces, serif; font-weight: 500; font-size: 1.2rem; margin-bottom: 6px; }
+  .choice span { color: var(--slate); font-size: 0.92rem; line-height: 1.45; }
+  .choice.on { outline: 2px solid var(--coral); }
+  .steps { display: grid; gap: 12px; }
+  .steps div { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; }
+  .num {
+    width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: white;
+    display: grid; place-items: center; font-weight: 600;
+  }
   .toast {
     display: none; margin-top: 12px; background: var(--teal-soft); color: var(--teal);
     border-radius: 12px; padding: 12px;
   }
   @media (max-width: 860px) {
-    .features, .split, .week, .exercise { grid-template-columns: 1fr; }
+    .features, .split, .week, .exercise, .choices { grid-template-columns: 1fr; }
     nav.main .hide-sm { display: none; }
     .hero { min-height: auto; padding-top: 88px; }
   }
@@ -204,6 +219,8 @@ const routes = {
   "/about": about,
   "/contact": contact,
   "/book": book,
+  "/book/change": changeBooking,
+  "/book/how": howBooking,
   "/login": login,
   "/portal": portal,
   "/portal/exercises/1": exercise,
@@ -343,29 +360,52 @@ const days = [
   ["Péntek", []],
 ];
 
+function bookingMenu(current) {
+  const items = [
+    ["/book", "Foglalás", "Kiválasztod a szabad időt. A kérés függőben marad, amíg a tanár nem dönt."],
+    ["/book/change", "Lemondás, módosítás", "Egy meglévő kérést másik szabad időre teszel, vagy lemondod."],
+    ["/book/how", "Hogyan működik?", "Rövid magyarázat: ki mit lát, és mikor megy ki az email."],
+  ];
+  return `<div class="choices">${items.map(([href, title, text]) =>
+    `<a class="choice${href === current ? " on" : ""}" href="#${href}"><strong>${title}</strong><span>${text}</span></a>`
+  ).join("")}</div>`;
+}
+
+function weekHtml() {
+  return `<div class="week" id="week">${days.map(([name, slots]) => `
+    <div class="day">
+      <h3>${name}</h3>
+      ${slots.length ? slots.map((t) => `<button type="button" class="slot" data-time="${name} ${t}">${t}</button>`).join("") : `<div class="empty">nincs szabad idő</div>`}
+    </div>`).join("")}</div>`;
+}
+
+function bindSlots(onPick) {
+  let picked = null;
+  document.querySelectorAll(".slot").forEach((b) => {
+    b.onclick = () => {
+      document.querySelectorAll(".slot").forEach((x) => x.classList.remove("on"));
+      b.classList.add("on");
+      picked = b.dataset.time;
+      onPick(picked);
+    };
+  });
+  return () => picked;
+}
+
 function book() {
   const student = sessionStorage.getItem("role") === "student";
   mount(`
     <div class="page-hero">
-      <h1>Foglalás</h1>
-      <p class="sub" style="margin-left:0;text-align:left">Csak a foglalható időpontok. Üres nap üresen marad. A kérés addig függőben van, amíg a tanár nem dönt.</p>
-      <div class="pills">
-        <span class="pill">Hogyan működik?</span>
-        <span class="pill">Lemondás és módosítás jóváhagyott óránál</span>
-        <span class="pill">${student ? "Bejelentkezve: a név és az email a fiókból jön" : "Vendég: név és email kell"}</span>
-      </div>
+      <h1>Időpontkérés</h1>
+      <p class="sub" style="margin-left:0;text-align:left">Csak a foglalható időpontok látszanak. Hétfő és péntek üres, ha nincs nyitva. Az idő Europe/Budapest szerint van.</p>
     </div>
     <section class="block">
-      <div class="week" id="week">
-        ${days.map(([name, slots], di) => `
-          <div class="day">
-            <h3>${name}</h3>
-            ${slots.length ? slots.map((t, si) => `<button class="slot" data-slot="${di}-${si}">${t}</button>`).join("") : `<div class="empty">nincs szabad idő</div>`}
-          </div>`).join("")}
-      </div>
+      ${bookingMenu("/book")}
+      ${weekHtml()}
       <form class="card stack" id="book-form" style="margin-top:18px">
         <div class="note" id="picked">Válassz egy időpontot a naptárból.</div>
-        ${student ? `<label>Megjegyzés, ha van<textarea name="note" rows="3" placeholder="opcionális"></textarea></label>` : `
+        ${student ? `<p style="margin:0;color:var(--slate)">Bejelentkezve. A név és az email a fiókból kerül a kérésre.</p>
+          <label>Megjegyzés, ha van<textarea name="note" rows="3" placeholder="opcionális"></textarea></label>` : `
           <label>Név<input name="name" required /></label>
           <label>Email<input type="email" name="email" required /></label>
           <label>Megjegyzés<textarea name="note" rows="3" placeholder="opcionális"></textarea></label>
@@ -375,23 +415,82 @@ function book() {
       </form>
     </section>
   `);
-  let picked = null;
-  document.querySelectorAll(".slot").forEach((b) => {
-    b.onclick = () => {
-      document.querySelectorAll(".slot").forEach((x) => x.classList.remove("on"));
-      b.classList.add("on");
-      picked = b.textContent;
-      document.getElementById("picked").textContent = `Kiválasztva: ${picked}. Ez még kérés, nem visszaigazolás.`;
-    };
+  const picked = bindSlots((time) => {
+    document.getElementById("picked").textContent = `Kiválasztva: ${time}. Ez még kérés, nem visszaigazolás.`;
   });
   document.getElementById("book-form").onsubmit = (e) => {
     e.preventDefault();
     const toast = document.getElementById("toast");
     toast.style.display = "block";
-    toast.textContent = picked
-      ? `${picked} függőben. Email mindkettőtöknek, ha a küldés be van állítva. Ha közben elfoglalják, a rendszer szól.`
+    toast.textContent = picked()
+      ? `${picked()} függőben. Email megy neked és a tanárnak. Ha közben elfoglalják az időt, a rendszer szól, és az idő újra szabad marad a másiknak.`
       : "Előbb válassz időpontot.";
   };
+}
+
+function changeBooking() {
+  const student = sessionStorage.getItem("role") === "student";
+  mount(`
+    <div class="page-hero">
+      <h1>Lemondás, módosítás</h1>
+      <p class="sub" style="margin-left:0;text-align:left">A meglévő órát másik szabad időpontra teszed, vagy lemondod. Mindkettőtökről email megy.</p>
+    </div>
+    <section class="block">
+      ${bookingMenu("/book/change")}
+      <form class="card stack" id="find-form">
+        <h3 style="margin:0">Melyik óra</h3>
+        ${student
+          ? `<p style="margin:0">Szerda 10:10 · jóváhagyva · a te fiókod</p>`
+          : `<label>Email, amivel kérted<input type="email" name="email" required placeholder="anna@example.com" /></label>
+             <button class="btn quiet" type="submit">Megkeresem</button>
+             <p id="found" style="margin:0;display:none">Kedd 15:00 · függőben · Nagy Anna</p>`}
+        <div class="row-actions">
+          <button class="btn quiet" type="button" id="cancel">Lemondom</button>
+        </div>
+        <div class="toast" id="cancel-toast">Lemondva. Az idő újra szabad. Email megy neked és a tanárnak.</div>
+      </form>
+      <p style="margin:18px 0 10px;font-weight:600">Új szabad idő</p>
+      ${weekHtml()}
+      <button class="btn primary" type="button" id="move" style="margin-top:12px">Átteszem ide</button>
+      <div class="toast" id="move-toast"></div>
+    </section>
+  `);
+  const find = document.getElementById("find-form");
+  if (find && !student) {
+    find.onsubmit = (e) => {
+      e.preventDefault();
+      document.getElementById("found").style.display = "block";
+    };
+  }
+  document.getElementById("cancel").onclick = () => {
+    document.getElementById("cancel-toast").style.display = "block";
+  };
+  const picked = bindSlots(() => {});
+  document.getElementById("move").onclick = () => {
+    const toast = document.getElementById("move-toast");
+    toast.style.display = "block";
+    toast.textContent = picked()
+      ? `Átrakva ide: ${picked()}. A régi idő felszabadul. Email megy neked és a tanárnak.`
+      : "Válassz egy új szabad időt.";
+  };
+}
+
+function howBooking() {
+  mount(`
+    <div class="page-hero">
+      <h1>Hogyan működik?</h1>
+      <p class="sub" style="margin-left:0;text-align:left">Szöveges magyarázat. A naptár csak a szabad időket mutatja, a saját kérésed pedig a tanulói oldalon is megvan, ha van fiókod.</p>
+    </div>
+    <section class="block">
+      ${bookingMenu("/book/how")}
+      <article class="card steps">
+        <div><span class="num">1</span><p style="margin:0">Megnyitod a foglalást. Hétfő és péntek most üres. Kedd 13:45 és 15:00, szerda és csütörtök 10:10, 13:45 és 15:00.</p></div>
+        <div><span class="num">2</span><p style="margin:0">Vendégként nevet és emailt adsz. Diákként csak megjegyzést, a név és az email a fiókból jön.</p></div>
+        <div><span class="num">3</span><p style="margin:0">A kérés függőben marad. A tanár jóváhagyja, elutasítja, vagy törli. Két kérés nem tarthatja ugyanazt az időt.</p></div>
+        <div><span class="num">4</span><p style="margin:0">Lemondásnál vagy átrakásnál te is, a tanár is emailt kap. Az elutasított vagy lemondott idő újra foglalható.</p></div>
+      </article>
+    </section>
+  `);
 }
 
 function login() {
