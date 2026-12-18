@@ -11,7 +11,7 @@ Monorepo, pnpm workspaces, Node.js 20 or newer.
 | Web | React 19, TypeScript, Vite, React Router |
 | Server state | TanStack Query |
 | Validation | Zod schemas shared by web and API |
-| Styling | Tailwind, plus a small set of layout primitives. A later design pass is mostly tokens and section markup |
+| Styling | Tailwind. Landing tokens follow the sample: dark purple-gray gradient, centered hero, three cards. Booking is a week of time chips |
 | API | Node.js, TypeScript, Fastify |
 | Passwords | Argon2id |
 | Session | HTTP-only cookie, `SameSite=Lax`, token stored only as a hash |
@@ -85,9 +85,11 @@ interface ReservationRepository {
   listSlots(range: TimeRange): Promise<TimeSlot[]>;
   create(input: CreateReservation): Promise<Reservation>;
   updateStatus(id: string, status: ReservationStatus): Promise<Reservation>;
+  reschedule(id: string, startsAt: Date): Promise<Reservation>;
   delete(id: string): Promise<void>;
   listForStudent(studentId: string): Promise<Reservation[]>;
   listInRange(range: TimeRange): Promise<Reservation[]>;
+  findByManageToken(tokenHash: string): Promise<Reservation | null>;
 }
 
 interface ExerciseRepository {
@@ -101,6 +103,16 @@ interface SubmissionRepository {
   saveDraft(input: SaveSubmission): Promise<Submission>;
   submit(id: string): Promise<Submission>;
   listForExercise(exerciseId: string): Promise<Submission[]>;
+}
+
+interface MediaStore {
+  put(input: { key: string; body: Uint8Array; contentType: string }): Promise<void>;
+  get(key: string): Promise<{ body: Uint8Array; contentType: string } | null>;
+  delete(key: string): Promise<void>;
+}
+
+interface Notifier {
+  send(input: { to: string; subject: string; text: string }): Promise<void>;
 }
 
 interface StudentRepository {
@@ -150,7 +162,7 @@ interface UserRepository {
 - applies the weekly rule for that weekday
 - subtracts blocked exceptions and adds extra openings
 - slices the result into lesson-length slots
-- drops slots that overlap a `requested` or `confirmed` reservation, or that have already ended. `denied` reservations leave the slot open
+- drops slots that overlap a `requested` or `confirmed` reservation, or that have already ended. `denied` and `cancelled` reservations leave the slot open
 
 ## API
 
@@ -160,6 +172,9 @@ interface UserRepository {
 | `POST` | `/api/contact` | anyone |
 | `GET` | `/api/booking/slots` | anyone |
 | `POST` | `/api/booking/reservations` | visitor, or a signed-in student |
+| `GET` | `/api/booking/reservations/:id` | student session, or visitor manage token |
+| `POST` | `/api/booking/reservations/:id/cancel` | student session, or visitor manage token |
+| `POST` | `/api/booking/reservations/:id/reschedule` | student session, or visitor manage token |
 | `POST` | `/api/auth/login` | anyone |
 | `POST` | `/api/auth/logout` | signed in |
 | `GET` | `/api/auth/me` | signed in |
@@ -169,6 +184,8 @@ interface UserRepository {
 | `GET` | `/api/portal/exercises/:id` | student |
 | `PUT` | `/api/portal/submissions` | student |
 | `POST` | `/api/portal/submissions/:id/submit` | student |
+| `POST` | `/api/portal/submissions/:id/recordings` | student |
+| `GET` | `/api/media/:key` | student who owns it, or the teacher |
 | `GET` / `PUT` | `/api/admin/settings` | teacher |
 | `GET` / `POST` / `DELETE` | `/api/admin/availability/rules` | teacher |
 | `GET` / `POST` / `DELETE` | `/api/admin/availability/exceptions` | teacher |
@@ -186,9 +203,11 @@ interface UserRepository {
 | `POST` | `/api/admin/exercises/:id/assignments` | teacher |
 | `GET` | `/api/admin/exercises/:id/submissions` | teacher |
 
-`POST /api/booking/reservations` accepts two bodies. A visitor sends name, email, optional note, and `startsAt`. A student session sends optional note and `startsAt`; the API copies name and email from the account and sets `student_id`. The new row is always `requested`.
+`POST /api/booking/reservations` accepts two bodies. A visitor sends name, email, optional note, `startsAt`, and `kind` (`lesson` or `intro`). A student session sends optional note, `startsAt`, and `kind`; the API copies name and email from the account and sets `student_id`. The new row is always `requested`. A visitor row also stores a hashed manage token; the raw token goes only into the email link.
 
-Approve and deny apply only to a `requested` row. Approve sets `confirmed`. Deny sets `denied` and frees the slot. Delete removes the row and frees the slot. Complete applies to a `confirmed` lesson and sets `completed`.
+Cancel sets `cancelled` on a `requested` or `confirmed` row. Reschedule changes `starts_at` and `ends_at` and sets the status back to `requested`. Both free the old time. Approve and deny apply only to a `requested` row. Approve sets `confirmed`. Deny sets `denied`. Delete removes the row. Complete applies to a `confirmed` lesson and sets `completed`.
+
+Each of request, cancel, reschedule, approve, and deny calls `Notifier` twice: once to the booker, once to `ADMIN_EMAIL`. The visitor message includes the manage link.
 
 Login failures use one message for unknown email and wrong password. A student with `mustChangePassword` may call only `/api/auth/me`, `/api/auth/change-password`, and `/api/auth/logout`.
 
@@ -197,7 +216,7 @@ Login failures use one message for unknown email and wrong password. A student w
 - Cookie name `evbt_session`. The raw token is 32 random bytes. The database stores its SHA-256 hash. Cookie flags: `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` in production.
 - On startup, if no admin user exists, create one from `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`.
 - Creating a student also links existing reservations with the same email.
-- Deleting a student deletes sessions, submissions, and assignments, and clears `student_id` on reservations.
+- Deleting a student deletes sessions, submissions, assignments, and that student’s recordings, and clears `student_id` on reservations.
 
 Environment:
 
@@ -208,6 +227,9 @@ ADMIN_NAME=Teacher
 ADMIN_EMAIL=teacher@example.com
 ADMIN_PASSWORD=change-me-now
 PORT=3000
+PUBLIC_BASE_URL=http://localhost:5173
+SMTP_URL=
+MEDIA_DIR=./data/media
 ```
 
 `SESSION_SECRET` is reserved for signing if the cookie format grows. The session token itself is random.
@@ -220,7 +242,7 @@ PORT=3000
 - Vite and Fastify run on the host.
 - Vite proxies `/api` to `http://localhost:3000`.
 - Migrations run on API startup.
-- The notifier logs messages. It does not send email.
+- With `SMTP_URL` empty, `Notifier` logs the message, including the visitor manage link. With `SMTP_URL` set, it sends mail.
 
 ### Production recommendation
 
@@ -240,22 +262,22 @@ Frontend and API on Fly.io or Railway, Postgres on Neon or the platform’s mana
 
 ### Email and files
 
-- `Notifier` has one method: send a subject and body, optionally to an address. Development logs it. Production can use SMTP or Resend for booking confirmation and the temporary password. Admin still shows reservations and contact messages if email is off.
-- No uploads in this build. Listening audio later goes to object storage through a `MediaStore` interface, not into Postgres.
+- `Notifier.send` delivers one message to one address. Booking, cancel, reschedule, approve, and deny each notify the booker and the teacher. Local development logs the message when `SMTP_URL` is empty. Production sets `SMTP_URL` (SMTP or a provider such as Resend) so both people actually receive it. The admin screens still show the reservation if mail fails; the API reports the send error.
+- `MediaStore` holds model audio for a `speak_line` block and the student’s recording. Locally that is the directory in `MEDIA_DIR`. Production uses object storage behind the same interface. Postgres stores the key only.
 
 ### Privacy
 
-Store name, email, lesson times, and answers. The teacher can delete a student account and its submissions. Passwords are stored only as Argon2id hashes. Session tokens are stored only as hashes.
+Store name, email, lesson times, answers, and pronunciation recordings. The teacher can delete a student account, its submissions, and its recordings. Passwords are stored only as Argon2id hashes. Session tokens and visitor manage tokens are stored only as hashes.
 
 ## Build sequence
 
 1. Scaffold the pnpm workspace, TypeScript project references, Docker Compose, shared Zod package, Fastify health route, and the React route shell.
 2. Add the Drizzle schema, SQL migration including the exclusion constraint, repository implementations, and admin seed.
-3. Build the four introduction pages and `POST /api/contact`.
-4. Build settings, availability, slot generation, visitor requests, signed-in student requests, and the admin actions approve, deny, delete, and complete.
+3. Build the landing page from the first sample note and `POST /api/contact`.
+4. Build settings, availability, the week grid, visitor and student requests, cancel, reschedule, the notifier, and the admin actions approve, deny, delete, and complete.
 5. Build login, logout, student creation, forced password change, and role guards.
-6. Build exercise draft, publish, assign, the `short_text` registry, draft save, and submit.
-7. When design URLs arrive, replace layout and copy on the existing routes.
+6. Build exercise draft, publish, assign, the `explanation`, `speak_line`, and `short_text` renderers, recording upload through `MediaStore`, draft save, and submit.
+7. Replace the hero placeholder when the center line is chosen.
 
 Run locally, after the scaffold exists:
 
