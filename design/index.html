@@ -138,9 +138,18 @@
   .empty { color: #b3abba; font-size: 0.9rem; }
   form.stack { display: grid; gap: 12px; }
   label { display: grid; gap: 6px; font-size: 0.9rem; font-weight: 600; }
-  input, textarea {
+  input, textarea, select {
     border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px; background: white;
   }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-row label { font-weight: 500; cursor: pointer; }
+  .chip-row input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .chip {
+    display: inline-block; border: 1px solid var(--line); border-radius: 999px;
+    padding: 8px 12px; background: white;
+  }
+  .chip-row input:focus-visible + .chip { outline: 2px solid var(--coral); }
+  .chip-row input:checked + .chip { background: var(--ink); color: white; border-color: var(--ink); }
   .note { background: #fff6ea; border-radius: 12px; padding: 12px 14px; color: #6a4a22; font-size: 0.92rem; }
   .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
   .pill { border-radius: 999px; padding: 6px 10px; background: white; border: 1px solid var(--line); font-size: 0.85rem; }
@@ -408,6 +417,22 @@ function book() {
           <label>Megjegyzés, ha van<textarea name="note" rows="3" placeholder="opcionális"></textarea></label>` : `
           <label>Név<input name="name" required /></label>
           <label>Email<input type="email" name="email" required /></label>
+          <fieldset class="stack" style="border:0;padding:0;margin:0">
+            <legend style="font-weight:600;margin-bottom:8px">Angol szint</legend>
+            <div class="chip-row">
+              ${["A1","A2","B1","B2","C1","C2","Még nem tudom"].map((level) =>
+                `<label><input type="radio" name="level" value="${level}" required /><span class="chip">${level}</span></label>`
+              ).join("")}
+            </div>
+          </fieldset>
+          <fieldset class="stack" style="border:0;padding:0;margin:0">
+            <legend style="font-weight:600;margin-bottom:8px">Milyen anyagon szeretnél tanulni?</legend>
+            <div class="chip-row">
+              ${["Általános","Üzleti","Nyelvvizsga","Beszéd"].map((kind) =>
+                `<label><input type="radio" name="material" value="${kind}" required /><span class="chip">${kind}</span></label>`
+              ).join("")}
+            </div>
+          </fieldset>
           <label>Megjegyzés<textarea name="note" rows="3" placeholder="opcionális"></textarea></label>
         `}
         <button class="btn primary" type="submit">Kérem az időpontot</button>
@@ -422,8 +447,10 @@ function book() {
     e.preventDefault();
     const toast = document.getElementById("toast");
     toast.style.display = "block";
+    const data = new FormData(e.target);
+    const extra = data.get("level") ? ` Szint: ${data.get("level")}. Anyag: ${data.get("material")}.` : "";
     toast.textContent = picked()
-      ? `${picked()} függőben. Email megy neked és a tanárnak. Ha közben elfoglalják az időt, a rendszer szól, és az idő újra szabad marad a másiknak.`
+      ? `${picked()} függőben.${extra} Email megy neked és a tanárnak. Ha közben elfoglalják az időt, a rendszer szól, és az idő újra szabad marad a másiknak.`
       : "Előbb válassz időpontot.";
   };
 }
@@ -485,7 +512,7 @@ function howBooking() {
       ${bookingMenu("/book/how")}
       <article class="card steps">
         <div><span class="num">1</span><p style="margin:0">Megnyitod a foglalást. Hétfő és péntek most üres. Kedd 13:45 és 15:00, szerda és csütörtök 10:10, 13:45 és 15:00.</p></div>
-        <div><span class="num">2</span><p style="margin:0">Vendégként nevet és emailt adsz. Diákként csak megjegyzést, a név és az email a fiókból jön.</p></div>
+        <div><span class="num">2</span><p style="margin:0">Újként nevet, emailt, angol szintet és az anyag típusát adod meg: általános, üzleti, nyelvvizsga vagy beszéd. Diákként csak megjegyzést, a név és az email a fiókból jön.</p></div>
         <div><span class="num">3</span><p style="margin:0">A kérés függőben marad. A tanár jóváhagyja, elutasítja, vagy törli. Két kérés nem tarthatja ugyanazt az időt.</p></div>
         <div><span class="num">4</span><p style="margin:0">Lemondásnál vagy átrakásnál te is, a tanár is emailt kap. Az elutasított vagy lemondott idő újra foglalható.</p></div>
       </article>
