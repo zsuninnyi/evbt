@@ -1,8 +1,8 @@
 # Plan
 
-Build one site for a single language teacher: a public introduction, timeslot booking, then a student area for exercises. React and Node.js, both TypeScript, share one domain model. Persistence goes through repository interfaces. PostgreSQL is the production database.
+Build one site for a single language teacher, **Az ÉN angolom**: a public landing page, timeslot booking with cancel and reschedule, then a student area for animated exercises. React and Node.js, both TypeScript, share one domain model. Persistence goes through repository interfaces. PostgreSQL is the production database.
 
-Design references and exercise types are attached later. They change presentation and block renderers. They do not change routes, tables, or repositories.
+Behavior and layout come from the notes in `docs/sample` and from [functionality.md](functionality.md). The sites named in those notes are visual references.
 
 ## Product shape
 
@@ -10,7 +10,7 @@ One application, three audiences (visitor, student, teacher). Details of each fl
 
 ```mermaid
 flowchart LR
-  visitor[Visitor] --> intro[Introduction]
+  visitor[Visitor] --> intro[Landing]
   visitor --> book[Booking]
   student[Student] --> book
   student --> portal[EducationPortal]
@@ -25,17 +25,15 @@ flowchart LR
 
 Public routes:
 
-- `/` home
-- `/teach` teaching
-- `/about` biography and practical details
+- `/` landing for Az ÉN angolom. Dark gradient hero, buttons **Időpont** and **Tanulói oldal**, three info boxes, the introduction “Mit nyújt neked az ÉN Angolom?”, a description of the interactive exercises, and the free first conversation. **online angol** in the header jumps to that conversation section
 - `/contact` contact form
-- `/book` open slots. Visitors enter name and email. A signed-in student sends only an optional note; name and email come from the account
+- `/book` three sections: **Foglalás**, **Lemondás, módosítás**, **Hogyan működik?**. Open times only, as chips on a Budapest week grid. Visitors enter name and email. A signed-in student sends only an optional note
 - `/login` teacher and student sign-in
 
 Student routes, after sign-in:
 
 - `/portal` own lesson requests and assigned exercises, with a link to request a slot
-- `/portal/exercises/:id` answer and submit
+- `/portal/exercises/:id` explanation, animated speak-the-line blocks, written tasks, then submit
 - `/portal/password` replace the temporary password
 
 Teacher routes, after sign-in:
@@ -85,13 +83,13 @@ Core tables:
 - `teacher_settings` — timezone, lesson length, booking window
 - `availability_rules` — weekday and local start/end minutes
 - `availability_exceptions` — blocked ranges and extra openings
-- `reservations` — requester name and email, optional student link, UTC start/end, status (`requested`, `confirmed`, `denied`, `completed`), nullable payment status. Delete removes the row
+- `reservations` — requester name and email, optional student link, kind (`lesson` or `intro`), UTC start/end, status (`requested`, `confirmed`, `denied`, `cancelled`, `completed`), visitor manage-token hash, nullable payment status. Delete removes the row
 - `exercises` — title, description, draft or published, versioned JSON document
 - `exercise_assignments` — one student, or every student
-- `submissions` — answers JSON, status, nullable score and feedback
+- `submissions` — answers JSON, recording media keys, status, nullable score and feedback
 - `contact_messages` — name, email, message
 
-Booking overlap is a database constraint on pending and approved reservations (`requested` and `confirmed`). A denied or deleted request does not hold the slot.
+Booking overlap is a database constraint on pending and approved reservations (`requested` and `confirmed`). A denied, cancelled, or deleted request does not hold the slot. A reschedule writes the new time and returns the row to `requested`.
 
 Exercise documents:
 
@@ -102,15 +100,24 @@ type ExerciseDocument = {
 };
 ```
 
-The only block type in this build is `short_text`. Further types plug into the same document.
+Block types in this build are `explanation`, `speak_line`, and `short_text`. Further practice tasks plug into the same document. Model audio and student recordings go through a `MediaStore`, not into Postgres.
 
 ## Delivery order
 
 1. **Foundation.** Monorepo, shared schemas, API health check, route shell, database schema, PostgreSQL adapter, repository interfaces, first teacher account seeded from the environment.
-2. **Introduction.** Home, teaching, about, and contact. The contact form writes `contact_messages`. Neutral layout and placeholder copy.
-3. **Booking.** Settings, weekly rules, exceptions, slot list, visitor request (name and email), student request (account identity, no name or email fields), admin approve, deny, and delete. Overlap rejected by the database. Students see their own requests.
+2. **Landing.** The Az ÉN angolom page from the first sample note, plus the contact form. Hero sentence stays a placeholder.
+3. **Booking.** Settings, weekly rules, exceptions, the week grid of open slots, visitor and student requests, cancel and reschedule, emails to both people, admin approve, deny, and delete. Overlap rejected by the database.
 4. **Accounts.** Teacher creates a student, temporary password, forced password change, cookie session, role guards.
-5. **Exercises.** Draft, publish, assign, student renderer registry, save draft, submit. `short_text` proves the pipeline.
-6. **Design pass.** When URLs and examples arrive, restyle the existing sections. No database change expected.
+5. **Exercises.** Draft, publish, assign, then `explanation`, `speak_line` (hover bubble, click-to-speak, microphone recording), and `short_text`. Draft save and submit. Teacher can play recordings.
+6. **Copy pass.** Replace the hero placeholder when the center line is chosen. No database change expected.
+
+Screen layout, type, and color are in [design.md](design.md).
+
+## Visual references
+
+- Landing mood: [onlineangoltanar.hu](https://www.onlineangoltanar.hu/)
+- Booking grid: [angolora-foglalas](https://www.onlineangoltanar.hu/angolora-foglalas/)
+- Animated lines: [animatedspanishbook.com/sample-page](https://animatedspanishbook.com/sample-page)
+- Practice tasks after the explanation: [interaktiv-angol-gyakorlok](https://www.onlineangoltanar.hu/interaktiv-angol-gyakorlok/)
 
 Technologies, the database interface, infrastructure, and the build sequence are in [implementation.md](implementation.md).
