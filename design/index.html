@@ -3,25 +3,28 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Az ÉN Angolom — design</title>
+<title>Angol Online — design</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --ink: #1b1422;
-    --plum: #3c2a4e;
-    --plum-deep: #24162f;
-    --slate: #6d6576;
-    --line: #e6dfd4;
-    --paper: #f4efe6;
-    --card: #fffdf9;
-    --coral: #e15b38;
-    --coral-deep: #c44728;
-    --gold: #e8b15c;
-    --teal: #2c6d68;
-    --teal-soft: #e5f3f1;
-    --shadow: 0 18px 40px rgba(36, 22, 47, 0.12);
+    --ink: #003F47;
+    --plum: #003F47;
+    --plum-deep: #003F47;
+    --slate: #3d6b71;
+    --line: #e4ddd2;
+    --paper: #F5F2EB;
+    --paper-deep: #d9d0c2;
+    --paper-light: #fbf9f4;
+    --card: #fffdf8;
+    --coral: #33A9AC;
+    --coral-deep: #2b9194;
+    --gold: #FAD564;
+    --gold-deep: #efc44a;
+    --teal: #33A9AC;
+    --teal-soft: #e5f6f6;
+    --shadow: 0 18px 40px rgba(0, 63, 71, 0.10);
     --radius: 18px;
   }
   * { box-sizing: border-box; }
@@ -38,7 +41,7 @@
     position: sticky; top: 0; z-index: 20;
     display: flex; align-items: center; justify-content: space-between;
     gap: 16px; padding: 14px 28px;
-    background: rgba(244, 239, 230, 0.9);
+    background: rgba(245, 242, 235, 0.92);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid transparent;
   }
@@ -50,28 +53,29 @@
     text-decoration: none;
     font-size: 1.15rem;
   }
-  .brand em { font-style: normal; color: var(--coral); }
+  .brand em { font-style: normal; color: var(--teal); }
   nav.main { display: flex; gap: 18px; align-items: center; }
-  nav.main a { text-decoration: none; color: var(--plum); font-weight: 500; font-size: 0.95rem; }
-  nav.main a.active { color: var(--coral-deep); }
+  nav.main a { text-decoration: none; color: var(--ink); font-weight: 500; font-size: 0.95rem; }
+  nav.main a.active { color: var(--teal); }
+  nav.main a.btn.primary, nav.main a.btn.primary.active,
+  nav.main a.btn.ink, nav.main a.btn.ink.active { color: var(--ink); }
   .btn {
     display: inline-flex; align-items: center; justify-content: center;
     border: 0; border-radius: 999px; padding: 12px 20px;
     text-decoration: none; cursor: pointer; font-weight: 600;
   }
-  .btn.primary { background: var(--coral); color: white; }
+  .btn.primary { background: var(--teal); color: var(--ink); }
   .btn.primary:hover { background: var(--coral-deep); }
-  .btn.ghost { background: transparent; color: white; border: 1px solid rgba(255,255,255,.55); }
-  .btn.ink { background: var(--ink); color: white; }
-  .btn.quiet { background: white; color: var(--plum); border: 1px solid var(--line); }
+  .btn.ghost, .btn.ink, .btn.quiet { background: var(--gold); color: var(--ink); border: 0; }
+  .btn.ghost:hover, .btn.ink:hover, .btn.quiet:hover { background: var(--gold-deep); }
   .hero {
     margin: 0 16px 28px;
     border-radius: 28px;
     min-height: 78vh;
     background:
-      radial-gradient(900px 420px at 50% 18%, rgba(225, 91, 56, 0.28), transparent 60%),
-      linear-gradient(165deg, #4a355f 0%, #2a1d38 42%, #3d4452 100%);
-    color: white;
+      radial-gradient(ellipse 70% 60% at 50% 45%, var(--paper-light) 0%, var(--paper) 48%, transparent 72%),
+      linear-gradient(135deg, var(--paper-deep) 0%, var(--paper) 46%, var(--paper-deep) 100%);
+    color: var(--ink);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     text-align: center; padding: 72px 20px 56px;
     position: relative;
@@ -87,19 +91,19 @@
     margin: 0 0 12px;
     max-width: 14ch;
   }
-  .hero p.lead { max-width: 42ch; color: rgba(255,255,255,.82); font-size: 1.15rem; margin: 0 0 28px; }
+  .hero p.lead { max-width: 42ch; color: var(--slate); font-size: 1.15rem; margin: 0 0 28px; }
   .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
   .features {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
     width: min(980px, 100%); margin-top: 48px;
   }
   .feature {
-    background: rgba(255,255,255,.08);
-    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(255, 253, 248, 0.78);
+    border: 1px solid var(--line);
     border-radius: 16px; padding: 18px 16px; text-align: left;
   }
   .feature strong { display: block; margin-bottom: 6px; }
-  .feature span { color: rgba(255,255,255,.75); font-size: 0.92rem; line-height: 1.45; }
+  .feature span { color: var(--slate); font-size: 0.92rem; line-height: 1.45; }
   section.block { width: min(980px, calc(100% - 32px)); margin: 0 auto 64px; }
   section.block h2 {
     font-family: Fraunces, serif; font-weight: 500; letter-spacing: -0.03em;
@@ -112,7 +116,7 @@
     border: 1px solid var(--line); box-shadow: var(--shadow);
   }
   .card h3 { margin: 0 0 8px; font-family: Fraunces, serif; font-weight: 500; }
-  .card p { margin: 0; color: #3d3646; line-height: 1.55; }
+  .card p { margin: 0; color: var(--ink); line-height: 1.55; }
   .offer-list { display: grid; gap: 14px; }
   footer.site {
     border-top: 1px solid var(--line);
@@ -134,8 +138,8 @@
     background: var(--teal-soft); color: var(--teal); border: 0; border-radius: 10px;
     padding: 10px 12px; cursor: pointer; font-weight: 600;
   }
-  .slot.on { background: var(--teal); color: white; }
-  .empty { color: #b3abba; font-size: 0.9rem; }
+  .slot.on { background: var(--teal); color: var(--ink); }
+  .empty { color: #8aa3a6; font-size: 0.9rem; }
   form.stack { display: grid; gap: 12px; }
   label { display: grid; gap: 6px; font-size: 0.9rem; font-weight: 600; }
   input, textarea, select {
@@ -148,12 +152,12 @@
     display: inline-block; border: 1px solid var(--line); border-radius: 999px;
     padding: 8px 12px; background: white;
   }
-  .chip-row input:focus-visible + .chip { outline: 2px solid var(--coral); }
-  .chip-row input:checked + .chip { background: var(--ink); color: white; border-color: var(--ink); }
-  .note { background: #fff6ea; border-radius: 12px; padding: 12px 14px; color: #6a4a22; font-size: 0.92rem; }
+  .chip-row input:focus-visible + .chip { outline: 2px solid var(--teal); }
+  .chip-row input:checked + .chip { background: var(--teal); color: var(--ink); border-color: var(--teal); }
+  .note { background: #fff6d8; border-radius: 12px; padding: 12px 14px; color: var(--ink); font-size: 0.92rem; }
   .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
   .pill { border-radius: 999px; padding: 6px 10px; background: white; border: 1px solid var(--line); font-size: 0.85rem; }
-  .pill.warn { background: #fff1ea; color: var(--coral-deep); border-color: transparent; }
+  .pill.warn { background: #fff4cc; color: var(--ink); border-color: transparent; }
   .pill.ok { background: var(--teal-soft); color: var(--teal); border-color: transparent; }
   table { width: 100%; border-collapse: collapse; }
   th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
@@ -179,7 +183,7 @@
   }
   .mic {
     margin-left: auto; width: 36px; height: 36px; border-radius: 50%;
-    background: var(--coral); color: white; display: none; place-items: center; font-size: 0.9rem;
+    background: var(--teal); color: white; display: none; place-items: center; font-size: 0.9rem;
   }
   .task.said .mic { display: grid; }
   .admin-nav { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
@@ -193,7 +197,7 @@
   }
   .choice strong { display: block; font-family: Fraunces, serif; font-weight: 500; font-size: 1.2rem; margin-bottom: 6px; }
   .choice span { color: var(--slate); font-size: 0.92rem; line-height: 1.45; }
-  .choice.on { outline: 2px solid var(--coral); }
+  .choice.on { outline: 2px solid var(--teal); }
   .steps { display: grid; gap: 12px; }
   .steps div { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; }
   .num {
@@ -213,12 +217,12 @@
 </head>
 <body>
 <header class="site-header" id="header">
-  <a class="brand" href="#/" data-route="/">Az <em>ÉN</em> Angolom</a>
+  <a class="brand" href="#/" data-route="/">Angol <em>Online</em></a>
   <nav class="main" id="nav"></nav>
 </header>
 <main id="app"></main>
 <footer class="site">
-  <div>Az ÉN Angolom · online és személyes órák · Europe/Budapest</div>
+  <div>Angol Online · online és személyes órák · Europe/Budapest</div>
   <div>hello@enangolom.hu · a foglalás kérés, a tanár hagyja jóvá</div>
 </footer>
 <script>
@@ -284,9 +288,8 @@ function mount(html) {
 function home() {
   mount(`
     <div class="hero">
-      <a class="btn ghost eyebrow" href="#/teach">online angol</a>
-      <h1>Az ÉN Angolom</h1>
-      <p class="lead">A bemutatkozó szöveg ide kerül. Középen, a sötétlila–szürke háttéren, amíg a végleges mondat meg nem érkezik.</p>
+      <h1>Angol Online</h1>
+      <p class="lead">A bemutatkozó szöveg ide kerül. Középen, az ivory háttéren, amíg a végleges mondat meg nem érkezik.</p>
       <div class="hero-actions">
         <a class="btn primary" href="#/book">Időpont</a>
         <a class="btn ghost" href="#/login">Tanulói oldal</a>
@@ -298,7 +301,7 @@ function home() {
       </div>
     </div>
     <section class="block">
-      <h2>Mit nyújt neked az ÉN Angolom?</h2>
+      <h2>Mit nyújt neked az Angol Online?</h2>
       <p class="sub">Bemutatkozás. Pár mondat arról, kinek szól az óra, és hogyan indul egy közös munka.</p>
       <div class="split">
         <div class="offer-list">
@@ -559,7 +562,7 @@ function portal() {
       <article class="card">
         <h3>Feladatok</h3>
         <a class="task" href="#/portal/exercises/1" style="text-decoration:none;color:inherit">
-          <div class="thumb" style="background:#ffe8df">Aa</div>
+          <div class="thumb" style="background:#fff4cc">Aa</div>
           <div><strong>Rövid válaszok</strong><br><span style="color:var(--slate)">kiosztva · short_text</span></div>
         </a>
         <p style="margin-top:8px"><a href="#/portal/password">Ideiglenes jelszó cseréje</a></p>
@@ -582,12 +585,12 @@ function exercise() {
         </article>
         <div style="height:14px"></div>
         <div class="task" data-say="1">
-          <div class="thumb" style="background:#d9f3ea">🗣</div>
+          <div class="thumb" style="background:#e5f6f6">🗣</div>
           <div><strong>Mondd ki</strong><br><span style="color:var(--slate)">Rávitelsz: a kép megmozdul. Kattintasz: kimondja.</span></div>
           <div class="mic">🎤</div>
         </div>
         <div class="task">
-          <div class="thumb" style="background:#fff1cc">✎</div>
+          <div class="thumb" style="background:#fff4cc">✎</div>
           <div style="flex:1"><strong>Rövid válasz</strong><br><input placeholder="Írd ide a mondatot" style="margin-top:8px;width:100%" /></div>
         </div>
         <div style="display:flex;gap:8px;margin-top:8px">
