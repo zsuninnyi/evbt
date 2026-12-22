@@ -208,10 +208,91 @@
     display: none; margin-top: 12px; background: var(--teal-soft); color: var(--teal);
     border-radius: 12px; padding: 12px;
   }
+  .hero-morph { position: relative; height: 400vh; }
+  .hero-morph-pin {
+    position: sticky; top: 68px; height: calc(100vh - 68px);
+    overflow: hidden; display: grid; place-items: center;
+  }
+  .hero-morph-stage {
+    position: relative; width: min(1100px, calc(100vw - 32px)); height: calc(100vh - 100px);
+    border-radius: 28px; overflow: hidden;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 45%, var(--paper-light) 0%, var(--paper) 48%, transparent 72%),
+      linear-gradient(135deg, var(--paper-deep) 0%, var(--paper) 46%, var(--paper-deep) 100%);
+    color: var(--ink);
+  }
+  .hero-morph-title {
+    position: absolute; left: 0; right: 0; top: 0; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    text-align: center; padding: 7vh 24px 0; pointer-events: none;
+  }
+  .hero-morph-title h1 {
+    font-family: Fraunces, serif; font-weight: 500; letter-spacing: -0.04em;
+    font-size: clamp(2.6rem, 6vw, 4.6rem); margin: 0 0 12px;
+  }
+  .hero-morph-title p { max-width: 42ch; color: var(--slate); margin: 0 0 22px; }
+  .hero-morph-title .hero-actions { pointer-events: auto; }
+  .morph-card {
+    position: absolute; left: 50%; top: 50%; z-index: 3;
+    width: min(190px, 38vw); padding: 14px 16px; border-radius: 16px;
+    background: var(--card); border: 0; box-shadow: var(--shadow);
+    pointer-events: none;
+  }
+  .morph-card strong { display: block; margin-bottom: 4px; }
+  .morph-card span { color: var(--slate); font-size: 0.9rem; line-height: 1.4; }
+  .morph-card.c-teal { background: var(--teal); color: var(--ink); }
+  .morph-card.c-teal span { color: var(--ink); }
+  .morph-card.c-gold { background: var(--gold); color: var(--ink); }
+  .morph-card.c-gold span { color: var(--ink); }
+  .morph-card.c-ink { background: var(--ink); color: var(--paper); }
+  .morph-card.c-ink span { color: rgba(245, 242, 235, 0.82); }
+  .morph-card.c-soft { background: var(--teal-soft); color: var(--ink); }
+  .morph-card.c-soft span { color: var(--ink); }
+  .morph-card.c-sand { background: var(--paper-deep); color: var(--ink); }
+  .morph-card.c-sand span { color: var(--ink); }
+  .morph-verbs {
+    position: absolute; inset: 0; z-index: 4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; pointer-events: none; opacity: 0;
+  }
+  .morph-verbs div {
+    font-family: Fraunces, serif; font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 500;
+  }
+  .morph-sheet {
+    position: absolute; inset: 0; z-index: 5;
+    background: var(--teal); color: var(--ink);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 36px 28px 28px;
+    transform: translateY(100%);
+  }
+  .morph-sheet h2 {
+    font-family: Fraunces, serif; font-weight: 500; letter-spacing: -0.03em;
+    font-size: clamp(2rem, 4vw, 3.2rem); margin: 0 0 8px; max-width: 16ch;
+  }
+  .morph-sheet p { margin: 0; color: var(--ink); max-width: 42ch; }
+  .morph-sheet .btn.primary { background: var(--gold); color: var(--ink); }
+  .reveal-float { opacity: 0; }
+  .morph-phone {
+    align-self: center; width: min(340px, 86%);
+    background: var(--card); color: var(--ink);
+    border-radius: 28px; padding: 18px; box-shadow: var(--shadow);
+  }
+  .morph-phone .slot { pointer-events: none; }
+  .morph-sheet-actions { display: flex; gap: 10px; flex-wrap: wrap; }
   @media (max-width: 860px) {
     .features, .split, .week, .exercise, .choices { grid-template-columns: 1fr; }
     nav.main .hide-sm { display: none; }
     .hero { min-height: auto; padding-top: 88px; }
+    .hero-morph-pin { top: 64px; height: calc(100vh - 64px); }
+    .hero-morph-stage { height: calc(100vh - 84px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-morph { height: auto; }
+    .hero-morph-pin { position: relative; top: 0; height: auto; overflow: visible; padding: 16px 0 28px; }
+    .hero-morph-stage { height: auto; min-height: 78vh; }
+    .morph-card, .morph-verbs, .morph-sheet { position: relative; left: auto; top: auto; transform: none !important; }
+    .morph-card { margin: 10px auto; }
+    .morph-verbs, .morph-sheet, .reveal-float { opacity: 1 !important; transform: none !important; }
   }
 </style>
 </head>
@@ -279,50 +360,223 @@ function renderNav() {
   }).join("") + link("/book", "Időpont", "btn primary");
 }
 
+let heroMorphCleanup = null;
+
 function mount(html) {
+  if (heroMorphCleanup) {
+    heroMorphCleanup();
+    heroMorphCleanup = null;
+  }
   document.getElementById("app").innerHTML = html;
   renderNav();
   window.scrollTo(0, 0);
 }
 
+function clamp(n, min, max) {
+  return Math.min(max, Math.max(min, n));
+}
+
+function mix(a, b, t) {
+  return a + (b - a) * t;
+}
+
+function range(progress, start, end) {
+  if (end === start) return progress >= end ? 1 : 0;
+  return clamp((progress - start) / (end - start), 0, 1);
+}
+
+function initHeroMorph() {
+  const track = document.getElementById("hero-morph");
+  if (!track) return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const title = track.querySelector(".hero-morph-title");
+  const cards = [...track.querySelectorAll(".morph-card")];
+  const verbs = track.querySelector(".morph-verbs");
+  const sheet = track.querySelector(".morph-sheet");
+  const phone = track.querySelector(".morph-phone");
+  const stage = track.querySelector(".hero-morph-stage");
+  const arcStarts = () => {
+    const radius = Math.min(stage.clientWidth * 0.36, 320) * (window.innerWidth < 860 ? 0.72 : 1);
+    const drop = Math.min(stage.clientHeight * 0.16, 120);
+    return cards.map((_, i) => {
+      const t = cards.length === 1 ? 0.5 : i / (cards.length - 1);
+      const angle = Math.PI - t * Math.PI;
+      return [Math.cos(angle) * radius, drop + Math.sin(angle) * radius * 0.62];
+    });
+  };
+
+  const paint = () => {
+    if (reduce) return;
+    const rect = track.getBoundingClientRect();
+    const total = track.offsetHeight - window.innerHeight;
+    const progress = total <= 0 ? 0 : clamp(-rect.top / total, 0, 1);
+    const starts = arcStarts();
+
+    const titleOut = range(progress, 0, 0.12);
+    title.style.opacity = String(1 - titleOut);
+    title.style.transform = `scale(${mix(1, 0.92, titleOut)})`;
+
+    const converge = range(progress, 0, 0.22);
+    const cardFade = progress < 0.22 ? 1 : 1 - range(progress, 0.22, 0.28);
+    cards.forEach((card, i) => {
+      const [sx, sy] = starts[i];
+      const x = mix(sx, 0, converge);
+      const y = mix(sy, 0, converge);
+      const scale = mix(0.86, 1, converge) * mix(1, 0.4, range(progress, 0.25, 0.4));
+      card.style.opacity = String(cardFade);
+      card.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${scale})`;
+    });
+
+    const verbsIn = range(progress, 0.24, 0.32);
+    const verbsOut = range(progress, 0.44, 0.48);
+    verbs.style.opacity = String(verbsIn * (1 - verbsOut));
+    verbs.style.transform = `translateY(${mix(48, 0, verbsIn)}px)`;
+
+    const sheetIn = range(progress, 0.45, 0.65);
+    sheet.style.transform = `translateY(${mix(100, 0, sheetIn)}%)`;
+    const phoneIn = range(progress, 0.68, 0.9);
+    phone.style.opacity = String(range(progress, 0.65, 0.72));
+    phone.style.transform = `translateY(${mix(80, 0, phoneIn)}px) scale(${mix(0.86, 1, phoneIn)})`;
+  };
+
+  let frame = 0;
+  const onScroll = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      paint();
+    });
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  paint();
+  heroMorphCleanup = () => {
+    window.removeEventListener("scroll", onScroll);
+    window.removeEventListener("resize", onScroll);
+    if (frame) cancelAnimationFrame(frame);
+  };
+}
+
+function initOfferReveal() {
+  const section = document.getElementById("offer-reveal");
+  if (!section) return;
+  const items = [...section.querySelectorAll(".reveal-float")];
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const starts = [
+    [0, 36],
+    [0, 28],
+    [-40, 48],
+    [-28, 56],
+    [40, 48],
+  ];
+
+  const paint = () => {
+    if (reduce) {
+      items.forEach((el) => {
+        el.style.opacity = "1";
+        el.style.transform = "none";
+      });
+      return;
+    }
+    const rect = section.getBoundingClientRect();
+    const start = window.innerHeight * 0.95;
+    const end = window.innerHeight * 0.42;
+    const progress = clamp((start - rect.top) / (start - end), 0, 1);
+    items.forEach((el, i) => {
+      const local = clamp((progress - i * 0.08) / 0.5, 0, 1);
+      const [fromX, fromY] = starts[i] || [0, 40];
+      el.style.opacity = String(local);
+      el.style.transform = `translate(${mix(fromX, 0, local)}px, ${mix(fromY, 0, local)}px) scale(${mix(0.92, 1, local)})`;
+    });
+  };
+
+  let frame = 0;
+  const onScroll = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      paint();
+    });
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  paint();
+  const previous = heroMorphCleanup;
+  heroMorphCleanup = () => {
+    if (previous) previous();
+    window.removeEventListener("scroll", onScroll);
+    window.removeEventListener("resize", onScroll);
+    if (frame) cancelAnimationFrame(frame);
+  };
+}
+
 function home() {
   mount(`
-    <div class="hero">
-      <h1>Angol Online</h1>
-      <p class="lead">A bemutatkozó szöveg ide kerül. Középen, az ivory háttéren, amíg a végleges mondat meg nem érkezik.</p>
-      <div class="hero-actions">
-        <a class="btn primary" href="#/book">Időpont</a>
-        <a class="btn ghost" href="#/login">Tanulói oldal</a>
-      </div>
-      <div class="features">
-        <div class="feature"><strong>Egyszerű órafoglalás</strong><span>Csak a szabad idők látszanak. Kiválasztod, kéred, a tanár jóváhagyja.</span></div>
-        <div class="feature"><strong>Személyre szabott órák</strong><span>A szintedre, a célodra, a tempódra. Nem egy kész tanmenet mindenkinek.</span></div>
-        <div class="feature"><strong>Beszédfejlesztés és interaktív feladatok</strong><span>Órán beszélünk. Otthon rövid, mozgó feladatokon gyakorolsz.</span></div>
+    <div class="hero-morph" id="hero-morph">
+      <div class="hero-morph-pin">
+        <div class="hero-morph-stage">
+          <div class="hero-morph-title">
+            <h1>Angol Online</h1>
+            <p>A bemutatkozó szöveg ide kerül. Középen, az ivory háttéren, amíg a végleges mondat meg nem érkezik.</p>
+            <div class="hero-actions">
+              <a class="btn primary" href="#/book">Időpont</a>
+              <a class="btn ghost" href="#/login">Tanulói oldal</a>
+            </div>
+          </div>
+          <article class="morph-card c-teal"><strong>Egyszerű órafoglalás</strong><span>Csak a szabad idők látszanak. Kiválasztod, kéred, a tanár jóváhagyja.</span></article>
+          <article class="morph-card c-gold"><strong>Személyre szabott órák</strong><span>A szintedre, a célodra, a tempódra.</span></article>
+          <article class="morph-card c-ink"><strong>Beszédfejlesztés</strong><span>Órán sokat beszélünk, a te céljaidra építve.</span></article>
+          <article class="morph-card c-soft"><strong>Interaktív feladatok</strong><span>Otthon rövid, mozgó feladatokon gyakorolsz.</span></article>
+          <article class="morph-card c-sand"><strong>Első beszélgetés ingyen</strong><span>Szintfelmérés, célok, tudnivalók. Kb. 30 perc.</span></article>
+          <div class="morph-verbs" aria-hidden="true">
+            <div>Foglalj</div>
+            <div>Beszélj</div>
+            <div>Gyakorolj</div>
+          </div>
+          <div class="morph-sheet">
+            <div>
+              <h2>Az első beszélgetés ingyen</h2>
+              <p>Szintfelmérés, célok és tudnivalók. Utána a tanulói oldalon jönnek a feladatok.</p>
+            </div>
+            <div class="morph-phone">
+              <strong>Kedd</strong>
+              <div class="slot">13:45</div>
+              <div class="slot">15:00</div>
+              <p style="margin:8px 0 0;color:var(--slate);font-size:0.9rem">A kérés függőben marad, amíg a tanár nem dönt.</p>
+            </div>
+            <div class="morph-sheet-actions">
+              <a class="btn primary" href="#/book">Időpontot kérek</a>
+              <a class="btn ghost" href="#/login">Tanulói oldal</a>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-    <section class="block">
-      <h2>Mit nyújt neked az Angol Online?</h2>
-      <p class="sub">Bemutatkozás. Pár mondat arról, kinek szól az óra, és hogyan indul egy közös munka.</p>
+    <section class="block" id="offer-reveal">
+      <h2 class="reveal-float">Mit nyújt neked az Angol Online?</h2>
+      <p class="sub reveal-float">Bemutatkozás. Pár mondat arról, kinek szól az óra, és hogyan indul egy közös munka.</p>
       <div class="split">
         <div class="offer-list">
-          <article class="card">
+          <article class="card reveal-float">
             <h3>Interaktív feladatok animált magyarázatokkal</h3>
             <p>Ez a rész elmondja, mi ez és mit lehet itt csinálni. A feladatos oldalra visz, magát a feladatot nem helyettesíti.</p>
             <p style="margin-top:12px"><a href="#/portal/exercises/1">Megnézem a feladatokat</a></p>
           </article>
-          <article class="card" id="elso">
+          <article class="card reveal-float" id="elso">
             <h3>Első beszélgetés ingyen</h3>
             <p>Szintfelmérés, célok, tudnivalók. Körülbelül 30 perces alkalom. Kötelezettség nélkül.</p>
             <p style="margin-top:12px"><a class="btn primary" href="#/book">Időpontot kérek</a></p>
           </article>
         </div>
-        <aside class="card">
+        <aside class="card reveal-float">
           <h3>Hogyan működik</h3>
           <p>1. Kiválasztasz egy szabad időt.<br>2. A kérés függőben marad.<br>3. A tanár jóváhagyja, elutasítja, vagy törli.<br>4. Jóváhagyás után óra. Utána feladatok a tanulói oldalon.</p>
         </aside>
       </div>
     </section>
   `);
+  initHeroMorph();
+  initOfferReveal();
 }
 
 function teach() {
