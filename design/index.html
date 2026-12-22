@@ -1,517 +1,1080 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="hu">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Angol Online — design</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
-<style>
-  :root {
-    --ink: #003F47;
-    --plum: #003F47;
-    --plum-deep: #003F47;
-    --slate: #3d6b71;
-    --line: #e4ddd2;
-    --paper: #F5F2EB;
-    --paper-deep: #d9d0c2;
-    --paper-light: #fbf9f4;
-    --card: #fffdf8;
-    --coral: #33A9AC;
-    --coral-deep: #2b9194;
-    --gold: #FAD564;
-    --gold-deep: #efc44a;
-    --teal: #33A9AC;
-    --teal-soft: #e5f6f6;
-    --shadow: 0 18px 40px rgba(0, 63, 71, 0.10);
-    --radius: 18px;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    font-family: Outfit, sans-serif;
-    color: var(--ink);
-    background: var(--paper);
-    min-height: 100vh;
-  }
-  a { color: inherit; }
-  button, input, textarea, select { font: inherit; }
-  .site-header {
-    position: sticky; top: 0; z-index: 20;
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 16px; padding: 14px 28px;
-    background: rgba(245, 242, 235, 0.92);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid transparent;
-  }
-  .site-header.solid { border-bottom-color: var(--line); }
-  .brand {
-    font-family: Fraunces, serif;
-    font-weight: 650;
-    letter-spacing: -0.03em;
-    text-decoration: none;
-    font-size: 1.15rem;
-  }
-  .brand em { font-style: normal; color: var(--teal); }
-  nav.main { display: flex; gap: 18px; align-items: center; }
-  nav.main a { text-decoration: none; color: var(--ink); font-weight: 500; font-size: 0.95rem; }
-  nav.main a.active { color: var(--teal); }
-  nav.main a.btn.primary, nav.main a.btn.primary.active,
-  nav.main a.btn.ink, nav.main a.btn.ink.active { color: var(--ink); }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    border: 0; border-radius: 999px; padding: 12px 20px;
-    text-decoration: none; cursor: pointer; font-weight: 600;
-  }
-  .btn.primary { background: var(--teal); color: var(--ink); }
-  .btn.primary:hover { background: var(--coral-deep); }
-  .btn.ghost, .btn.ink, .btn.quiet { background: var(--gold); color: var(--ink); border: 0; }
-  .btn.ghost:hover, .btn.ink:hover, .btn.quiet:hover { background: var(--gold-deep); }
-  .hero {
-    margin: 0 16px 28px;
-    border-radius: 28px;
-    min-height: 78vh;
-    background:
-      radial-gradient(ellipse 70% 60% at 50% 45%, var(--paper-light) 0%, var(--paper) 48%, transparent 72%),
-      linear-gradient(135deg, var(--paper-deep) 0%, var(--paper) 46%, var(--paper-deep) 100%);
-    color: var(--ink);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; padding: 72px 20px 56px;
-    position: relative;
-  }
-  .hero .eyebrow {
-    position: absolute; top: 22px; right: 22px;
-  }
-  .hero h1 {
-    font-family: Fraunces, serif;
-    font-weight: 500;
-    font-size: clamp(2.6rem, 6vw, 4.6rem);
-    letter-spacing: -0.04em;
-    margin: 0 0 12px;
-    max-width: 14ch;
-  }
-  .hero p.lead { max-width: 42ch; color: var(--slate); font-size: 1.15rem; margin: 0 0 28px; }
-  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-  .features {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
-    width: min(980px, 100%); margin-top: 48px;
-  }
-  .feature {
-    background: rgba(255, 253, 248, 0.78);
-    border: 1px solid var(--line);
-    border-radius: 16px; padding: 18px 16px; text-align: left;
-  }
-  .feature strong { display: block; margin-bottom: 6px; }
-  .feature span { color: var(--slate); font-size: 0.92rem; line-height: 1.45; }
-  section.block { width: min(980px, calc(100% - 32px)); margin: 0 auto 64px; }
-  section.block h2 {
-    font-family: Fraunces, serif; font-weight: 500; letter-spacing: -0.03em;
-    font-size: clamp(1.8rem, 3vw, 2.5rem); text-align: center; margin: 0 0 10px;
-  }
-  .sub { text-align: center; color: var(--slate); max-width: 58ch; margin: 0 auto 28px; line-height: 1.5; }
-  .split { display: grid; grid-template-columns: 1.1fr .9fr; gap: 28px; align-items: start; }
-  .card {
-    background: var(--card); border-radius: var(--radius); padding: 22px;
-    border: 1px solid var(--line); box-shadow: var(--shadow);
-  }
-  .card h3 { margin: 0 0 8px; font-family: Fraunces, serif; font-weight: 500; }
-  .card p { margin: 0; color: var(--ink); line-height: 1.55; }
-  .offer-list { display: grid; gap: 14px; }
-  footer.site {
-    border-top: 1px solid var(--line);
-    padding: 28px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-    color: var(--slate); font-size: 0.92rem;
-  }
-  .page { display: none; }
-  .page.on { display: block; }
-  .page-hero {
-    padding: 36px 28px 8px;
-    width: min(980px, 100%); margin: 0 auto;
-  }
-  .page-hero h1 { font-family: Fraunces, serif; font-weight: 500; letter-spacing: -0.03em; font-size: 2.4rem; margin: 0 0 8px; }
-  .week { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
-  .day { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px; min-height: 220px; }
-  .day h3 { margin: 0 0 10px; font-size: 0.95rem; color: var(--slate); font-weight: 600; }
-  .slot {
-    display: block; width: 100%; text-align: left; margin-bottom: 8px;
-    background: var(--teal-soft); color: var(--teal); border: 0; border-radius: 10px;
-    padding: 10px 12px; cursor: pointer; font-weight: 600;
-  }
-  .slot.on { background: var(--teal); color: var(--ink); }
-  .empty { color: #8aa3a6; font-size: 0.9rem; }
-  form.stack { display: grid; gap: 12px; }
-  label { display: grid; gap: 6px; font-size: 0.9rem; font-weight: 600; }
-  input, textarea, select {
-    border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px; background: white;
-  }
-  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip-row label { font-weight: 500; cursor: pointer; }
-  .chip-row input { position: absolute; opacity: 0; width: 0; height: 0; }
-  .chip {
-    display: inline-block; border: 1px solid var(--line); border-radius: 999px;
-    padding: 8px 12px; background: white;
-  }
-  .chip-row input:focus-visible + .chip { outline: 2px solid var(--teal); }
-  .chip-row input:checked + .chip { background: var(--teal); color: var(--ink); border-color: var(--teal); }
-  .note { background: #fff6d8; border-radius: 12px; padding: 12px 14px; color: var(--ink); font-size: 0.92rem; }
-  .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-  .pill { border-radius: 999px; padding: 6px 10px; background: white; border: 1px solid var(--line); font-size: 0.85rem; }
-  .pill.warn { background: #fff4cc; color: var(--ink); border-color: transparent; }
-  .pill.ok { background: var(--teal-soft); color: var(--teal); border-color: transparent; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
-  .row-actions { display: flex; gap: 6px; }
-  .row-actions button { border: 0; background: var(--paper); border-radius: 8px; padding: 6px 8px; cursor: pointer; }
-  .exercise { display: grid; grid-template-columns: 1.2fr .8fr; gap: 18px; }
-  .bubble-wrap { position: relative; display: inline-block; }
-  .bubble {
-    display: none; position: absolute; left: 0; top: calc(100% + 8px); width: 260px;
-    background: var(--ink); color: white; border-radius: 14px; padding: 12px 14px;
-    font-size: 0.9rem; line-height: 1.45; z-index: 3;
-  }
-  .bubble-wrap:hover .bubble, .bubble-wrap.open .bubble { display: block; }
-  .task {
-    display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: 16px;
-    background: white; border: 1px solid var(--line); margin-bottom: 10px; cursor: pointer;
-    transition: transform .18s ease;
-  }
-  .task:hover { transform: translateY(-3px); }
-  .thumb {
-    width: 72px; height: 72px; border-radius: 14px; display: grid; place-items: center;
-    font-size: 1.6rem; flex: none;
-  }
-  .mic {
-    margin-left: auto; width: 36px; height: 36px; border-radius: 50%;
-    background: var(--teal); color: white; display: none; place-items: center; font-size: 0.9rem;
-  }
-  .task.said .mic { display: grid; }
-  .admin-nav { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
-  .admin-nav a { text-decoration: none; padding: 8px 12px; border-radius: 999px; background: white; border: 1px solid var(--line); font-size: 0.9rem; }
-  .admin-nav a.active { background: var(--ink); color: white; border-color: var(--ink); }
-  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px; }
-  .choice {
-    display: block; text-decoration: none; background: var(--card);
-    border: 1px solid var(--line); border-radius: 16px; padding: 16px 16px 18px;
-    box-shadow: var(--shadow);
-  }
-  .choice strong { display: block; font-family: Fraunces, serif; font-weight: 500; font-size: 1.2rem; margin-bottom: 6px; }
-  .choice span { color: var(--slate); font-size: 0.92rem; line-height: 1.45; }
-  .choice.on { outline: 2px solid var(--teal); }
-  .steps { display: grid; gap: 12px; }
-  .steps div { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; }
-  .num {
-    width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: white;
-    display: grid; place-items: center; font-weight: 600;
-  }
-  .toast {
-    display: none; margin-top: 12px; background: var(--teal-soft); color: var(--teal);
-    border-radius: 12px; padding: 12px;
-  }
-  .hero-morph { position: relative; height: 400vh; }
-  .hero-morph-pin {
-    position: sticky; top: 68px; height: calc(100vh - 68px);
-    overflow: hidden; display: grid; place-items: center;
-  }
-  .hero-morph-stage {
-    position: relative; width: min(1100px, calc(100vw - 32px)); height: calc(100vh - 100px);
-    border-radius: 28px; overflow: hidden;
-    background:
-      radial-gradient(ellipse 70% 60% at 50% 45%, var(--paper-light) 0%, var(--paper) 48%, transparent 72%),
-      linear-gradient(135deg, var(--paper-deep) 0%, var(--paper) 46%, var(--paper-deep) 100%);
-    color: var(--ink);
-  }
-  .hero-morph-title {
-    position: absolute; left: 0; right: 0; top: 0; z-index: 2;
-    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-    text-align: center; padding: 7vh 24px 0; pointer-events: none;
-  }
-  .hero-morph-title h1 {
-    font-family: Fraunces, serif; font-weight: 500; letter-spacing: -0.04em;
-    font-size: clamp(2.6rem, 6vw, 4.6rem); margin: 0 0 12px;
-  }
-  .hero-morph-title p { max-width: 42ch; color: var(--slate); margin: 0 0 22px; }
-  .hero-morph-title .hero-actions { pointer-events: auto; }
-  .morph-card {
-    position: absolute; left: 50%; top: 50%; z-index: 3;
-    width: min(190px, 38vw); padding: 14px 16px; border-radius: 16px;
-    background: var(--card); border: 0; box-shadow: var(--shadow);
-    pointer-events: none;
-  }
-  .morph-card strong { display: block; margin-bottom: 4px; }
-  .morph-card span { color: var(--slate); font-size: 0.9rem; line-height: 1.4; }
-  .morph-card.c-teal { background: var(--teal); color: var(--ink); }
-  .morph-card.c-teal span { color: var(--ink); }
-  .morph-card.c-gold { background: var(--gold); color: var(--ink); }
-  .morph-card.c-gold span { color: var(--ink); }
-  .morph-card.c-ink { background: var(--ink); color: var(--paper); }
-  .morph-card.c-ink span { color: rgba(245, 242, 235, 0.82); }
-  .morph-card.c-soft { background: var(--teal-soft); color: var(--ink); }
-  .morph-card.c-soft span { color: var(--ink); }
-  .morph-card.c-sand { background: var(--paper-deep); color: var(--ink); }
-  .morph-card.c-sand span { color: var(--ink); }
-  .morph-verbs {
-    position: absolute; inset: 0; z-index: 4;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 14px; pointer-events: none; opacity: 0;
-  }
-  .morph-verbs div {
-    font-family: Fraunces, serif; font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 500;
-  }
-  .morph-sheet {
-    position: absolute; inset: 0; z-index: 5;
-    background: var(--teal); color: var(--ink);
-    display: flex; flex-direction: column; justify-content: space-between;
-    padding: 36px 28px 28px;
-    transform: translateY(100%);
-  }
-  .morph-sheet h2 {
-    font-family: Fraunces, serif; font-weight: 500; letter-spacing: -0.03em;
-    font-size: clamp(2rem, 4vw, 3.2rem); margin: 0 0 8px; max-width: 16ch;
-  }
-  .morph-sheet p { margin: 0; color: var(--ink); max-width: 42ch; }
-  .morph-sheet .btn.primary { background: var(--gold); color: var(--ink); }
-  .reveal-float { opacity: 0; }
-  .morph-phone {
-    align-self: center; width: min(340px, 86%);
-    background: var(--card); color: var(--ink);
-    border-radius: 28px; padding: 18px; box-shadow: var(--shadow);
-  }
-  .morph-phone .slot { pointer-events: none; }
-  .morph-sheet-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-  @media (max-width: 860px) {
-    .features, .split, .week, .exercise, .choices { grid-template-columns: 1fr; }
-    nav.main .hide-sm { display: none; }
-    .hero { min-height: auto; padding-top: 88px; }
-    .hero-morph-pin { top: 64px; height: calc(100vh - 64px); }
-    .hero-morph-stage { height: calc(100vh - 84px); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .hero-morph { height: auto; }
-    .hero-morph-pin { position: relative; top: 0; height: auto; overflow: visible; padding: 16px 0 28px; }
-    .hero-morph-stage { height: auto; min-height: 78vh; }
-    .morph-card, .morph-verbs, .morph-sheet { position: relative; left: auto; top: auto; transform: none !important; }
-    .morph-card { margin: 10px auto; }
-    .morph-verbs, .morph-sheet, .reveal-float { opacity: 1 !important; transform: none !important; }
-  }
-</style>
-</head>
-<body>
-<header class="site-header" id="header">
-  <a class="brand" href="#/" data-route="/">Angol <em>Online</em></a>
-  <nav class="main" id="nav"></nav>
-</header>
-<main id="app"></main>
-<footer class="site">
-  <div>Angol Online · online és személyes órák · Europe/Budapest</div>
-  <div>hello@enangolom.hu · a foglalás kérés, a tanár hagyja jóvá</div>
-</footer>
-<script>
-const routes = {
-  "/": home,
-  "/teach": teach,
-  "/about": about,
-  "/contact": contact,
-  "/book": book,
-  "/book/change": changeBooking,
-  "/book/how": howBooking,
-  "/login": login,
-  "/portal": portal,
-  "/portal/exercises/1": exercise,
-  "/admin": admin,
-  "/admin/reservations": reservations,
-};
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Angol Online — design</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Outfit:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #003f47;
+        --plum: #003f47;
+        --plum-deep: #003f47;
+        --slate: #3d6b71;
+        --line: #e4ddd2;
+        --paper: #f5f2eb;
+        --paper-deep: #d9d0c2;
+        --paper-light: #fbf9f4;
+        --card: #fffdf8;
+        --coral: #33a9ac;
+        --coral-deep: #2b9194;
+        --gold: #fad564;
+        --gold-deep: #efc44a;
+        --teal: #33a9ac;
+        --teal-soft: #e5f6f6;
+        --shadow: 0 18px 40px rgba(0, 63, 71, 0.1);
+        --radius: 18px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: Outfit, sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+        min-height: 100vh;
+      }
+      a {
+        color: inherit;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+      }
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 28px;
+        background: rgba(245, 242, 235, 0.92);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid transparent;
+      }
+      .site-header.solid {
+        border-bottom-color: var(--line);
+      }
+      .brand {
+        font-family: Fraunces, serif;
+        font-weight: 650;
+        letter-spacing: -0.03em;
+        text-decoration: none;
+        font-size: 1.15rem;
+      }
+      .brand em {
+        font-style: normal;
+        color: var(--teal);
+      }
+      nav.main {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+      }
+      nav.main a {
+        text-decoration: none;
+        color: var(--ink);
+        font-weight: 500;
+        font-size: 0.95rem;
+      }
+      nav.main a.active {
+        color: var(--teal);
+      }
+      nav.main a.btn.primary,
+      nav.main a.btn.primary.active,
+      nav.main a.btn.ink,
+      nav.main a.btn.ink.active {
+        color: var(--ink);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 20px;
+        text-decoration: none;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .btn.primary {
+        background: var(--teal);
+        color: var(--ink);
+      }
+      .btn.primary:hover {
+        background: var(--coral-deep);
+      }
+      .btn.ghost,
+      .btn.ink,
+      .btn.quiet {
+        background: var(--gold);
+        color: var(--ink);
+        border: 0;
+      }
+      .btn.ghost:hover,
+      .btn.ink:hover,
+      .btn.quiet:hover {
+        background: var(--gold-deep);
+      }
+      .hero {
+        margin: 0 16px 28px;
+        border-radius: 28px;
+        min-height: 78vh;
+        background:
+          radial-gradient(
+            ellipse 70% 60% at 50% 45%,
+            var(--paper-light) 0%,
+            var(--paper) 48%,
+            transparent 72%
+          ),
+          linear-gradient(
+            135deg,
+            var(--paper-deep) 0%,
+            var(--paper) 46%,
+            var(--paper-deep) 100%
+          );
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 72px 20px 56px;
+        position: relative;
+      }
+      .hero .eyebrow {
+        position: absolute;
+        top: 22px;
+        right: 22px;
+      }
+      .hero h1 {
+        font-family: Fraunces, serif;
+        font-weight: 500;
+        font-size: clamp(2.6rem, 6vw, 4.6rem);
+        letter-spacing: -0.04em;
+        margin: 0 0 12px;
+        max-width: 14ch;
+      }
+      .hero p.lead {
+        max-width: 42ch;
+        color: var(--slate);
+        font-size: 1.15rem;
+        margin: 0 0 28px;
+      }
+      .hero-actions {
+        display: flex;
+        gap: 42px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .features {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        width: min(980px, 100%);
+        margin-top: 48px;
+      }
+      .feature {
+        background: rgba(255, 253, 248, 0.78);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 18px 16px;
+        text-align: left;
+      }
+      .feature strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+      .feature span {
+        color: var(--slate);
+        font-size: 0.92rem;
+        line-height: 1.45;
+      }
+      section.block {
+        width: min(980px, calc(100% - 32px));
+        margin: 0 auto 64px;
+      }
+      section.block h2 {
+        font-family: Fraunces, serif;
+        font-weight: 500;
+        letter-spacing: -0.03em;
+        font-size: clamp(1.8rem, 3vw, 2.5rem);
+        text-align: center;
+        margin: 0 0 10px;
+      }
+      .sub {
+        text-align: center;
+        color: var(--slate);
+        max-width: 58ch;
+        margin: 0 auto 28px;
+        line-height: 1.5;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 28px;
+        align-items: start;
+      }
+      .card {
+        background: var(--card);
+        border-radius: var(--radius);
+        padding: 22px;
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+      }
+      .card h3 {
+        margin: 0 0 8px;
+        font-family: Fraunces, serif;
+        font-weight: 500;
+      }
+      .card p {
+        margin: 0;
+        color: var(--ink);
+        line-height: 1.55;
+      }
+      .offer-list {
+        display: grid;
+        gap: 14px;
+      }
+      footer.site {
+        border-top: 1px solid var(--line);
+        padding: 28px;
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        color: var(--slate);
+        font-size: 0.92rem;
+      }
+      .page {
+        display: none;
+      }
+      .page.on {
+        display: block;
+      }
+      .page-hero {
+        padding: 36px 28px 8px;
+        width: min(980px, 100%);
+        margin: 0 auto;
+      }
+      .page-hero h1 {
+        font-family: Fraunces, serif;
+        font-weight: 500;
+        letter-spacing: -0.03em;
+        font-size: 2.4rem;
+        margin: 0 0 8px;
+      }
+      .week {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+      }
+      .day {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 12px;
+        min-height: 220px;
+      }
+      .day h3 {
+        margin: 0 0 10px;
+        font-size: 0.95rem;
+        color: var(--slate);
+        font-weight: 600;
+      }
+      .slot {
+        display: block;
+        width: 100%;
+        text-align: left;
+        margin-bottom: 8px;
+        background: var(--teal-soft);
+        color: var(--teal);
+        border: 0;
+        border-radius: 10px;
+        padding: 10px 12px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .slot.on {
+        background: var(--teal);
+        color: var(--ink);
+      }
+      .empty {
+        color: #8aa3a6;
+        font-size: 0.9rem;
+      }
+      form.stack {
+        display: grid;
+        gap: 12px;
+      }
+      label {
+        display: grid;
+        gap: 6px;
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+      input,
+      textarea,
+      select {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 12px;
+        background: white;
+      }
+      .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip-row label {
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .chip-row input {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .chip {
+        display: inline-block;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 8px 12px;
+        background: white;
+      }
+      .chip-row input:focus-visible + .chip {
+        outline: 2px solid var(--teal);
+      }
+      .chip-row input:checked + .chip {
+        background: var(--teal);
+        color: var(--ink);
+        border-color: var(--teal);
+      }
+      .note {
+        background: #fff6d8;
+        border-radius: 12px;
+        padding: 12px 14px;
+        color: var(--ink);
+        font-size: 0.92rem;
+      }
+      .pills {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .pill {
+        border-radius: 999px;
+        padding: 6px 10px;
+        background: white;
+        border: 1px solid var(--line);
+        font-size: 0.85rem;
+      }
+      .pill.warn {
+        background: #fff4cc;
+        color: var(--ink);
+        border-color: transparent;
+      }
+      .pill.ok {
+        background: var(--teal-soft);
+        color: var(--teal);
+        border-color: transparent;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--line);
+        font-size: 0.95rem;
+      }
+      .row-actions {
+        display: flex;
+        gap: 6px;
+      }
+      .row-actions button {
+        border: 0;
+        background: var(--paper);
+        border-radius: 8px;
+        padding: 6px 8px;
+        cursor: pointer;
+      }
+      .exercise {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 18px;
+      }
+      .bubble-wrap {
+        position: relative;
+        display: inline-block;
+      }
+      .bubble {
+        display: none;
+        position: absolute;
+        left: 0;
+        top: calc(100% + 8px);
+        width: 260px;
+        background: var(--ink);
+        color: white;
+        border-radius: 14px;
+        padding: 12px 14px;
+        font-size: 0.9rem;
+        line-height: 1.45;
+        z-index: 3;
+      }
+      .bubble-wrap:hover .bubble,
+      .bubble-wrap.open .bubble {
+        display: block;
+      }
+      .task {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        padding: 14px;
+        border-radius: 16px;
+        background: white;
+        border: 1px solid var(--line);
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: transform 0.18s ease;
+      }
+      .task:hover {
+        transform: translateY(-3px);
+      }
+      .thumb {
+        width: 72px;
+        height: 72px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        font-size: 1.6rem;
+        flex: none;
+      }
+      .mic {
+        margin-left: auto;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--teal);
+        color: white;
+        display: none;
+        place-items: center;
+        font-size: 0.9rem;
+      }
+      .task.said .mic {
+        display: grid;
+      }
+      .admin-nav {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+      .admin-nav a {
+        text-decoration: none;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: white;
+        border: 1px solid var(--line);
+        font-size: 0.9rem;
+      }
+      .admin-nav a.active {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+      }
+      .choices {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+      .choice {
+        display: block;
+        text-decoration: none;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px 16px 18px;
+        box-shadow: var(--shadow);
+      }
+      .choice strong {
+        display: block;
+        font-family: Fraunces, serif;
+        font-weight: 500;
+        font-size: 1.2rem;
+        margin-bottom: 6px;
+      }
+      .choice span {
+        color: var(--slate);
+        font-size: 0.92rem;
+        line-height: 1.45;
+      }
+      .choice.on {
+        outline: 2px solid var(--teal);
+      }
+      .steps {
+        display: grid;
+        gap: 12px;
+      }
+      .steps div {
+        display: grid;
+        grid-template-columns: 36px 1fr;
+        gap: 12px;
+        align-items: start;
+      }
+      .num {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--ink);
+        color: white;
+        display: grid;
+        place-items: center;
+        font-weight: 600;
+      }
+      .toast {
+        display: none;
+        margin-top: 12px;
+        background: var(--teal-soft);
+        color: var(--teal);
+        border-radius: 12px;
+        padding: 12px;
+      }
+      .hero-morph {
+        position: relative;
+        height: 400vh;
+      }
+      .hero-morph-pin {
+        position: sticky;
+        top: 68px;
+        height: calc(100vh - 68px);
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+      }
+      .hero-morph-stage {
+        position: relative;
+        width: min(1100px, calc(100vw - 32px));
+        height: calc(100vh - 100px);
+        border-radius: 28px;
+        overflow: hidden;
+        background:
+          radial-gradient(
+            ellipse 70% 60% at 50% 45%,
+            var(--paper-light) 0%,
+            var(--paper) 48%,
+            transparent 72%
+          ),
+          linear-gradient(
+            135deg,
+            var(--paper-deep) 0%,
+            var(--paper) 46%,
+            var(--paper-deep) 100%
+          );
+        color: var(--ink);
+      }
+      .hero-morph-title {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        text-align: center;
+        padding: 7vh 24px 0;
+        pointer-events: none;
+      }
+      .hero-morph-title h1 {
+        font-family: Fraunces, serif;
+        font-weight: 500;
+        letter-spacing: -0.04em;
+        font-size: clamp(2.6rem, 6vw, 4.6rem);
+        margin: 0 0 12px;
+      }
+      .hero-morph-title p {
+        max-width: 42ch;
+        color: var(--slate);
+        margin: 0 0 22px;
+      }
+      .hero-morph-title .hero-actions {
+        pointer-events: auto;
+      }
+      .morph-card {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        z-index: 3;
+        width: min(190px, 38vw);
+        padding: 14px 16px;
+        border-radius: 16px;
+        background: var(--card);
+        border: 0;
+        box-shadow: var(--shadow);
+        pointer-events: none;
+      }
+      .morph-card strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+      .morph-card span {
+        color: var(--slate);
+        font-size: 0.9rem;
+        line-height: 1.4;
+      }
+      .morph-card.c-teal {
+        background: var(--teal);
+        color: var(--ink);
+      }
+      .morph-card.c-teal span {
+        color: var(--ink);
+      }
+      .morph-card.c-gold {
+        background: var(--gold);
+        color: var(--ink);
+      }
+      .morph-card.c-gold span {
+        color: var(--ink);
+      }
+      .morph-card.c-ink {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .morph-card.c-ink span {
+        color: rgba(245, 242, 235, 0.82);
+      }
+      .morph-card.c-soft {
+        background: var(--teal-soft);
+        color: var(--ink);
+      }
+      .morph-card.c-soft span {
+        color: var(--ink);
+      }
+      .morph-card.c-sand {
+        background: var(--paper-deep);
+        color: var(--ink);
+      }
+      .morph-card.c-sand span {
+        color: var(--ink);
+      }
+      .morph-verbs {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        pointer-events: none;
+        opacity: 0;
+      }
+      .morph-verbs div {
+        font-family: Fraunces, serif;
+        font-size: clamp(2rem, 5vw, 3.4rem);
+        font-weight: 500;
+      }
+      .morph-wink {
+        width: clamp(58px, 10vw, 78px);
+        height: clamp(50px, 8vw, 66px);
+        margin-top: 4px;
+        opacity: 0;
+      }
+      .morph-wink svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .morph-wink .wink-eye {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: wink-to-line 1.5s ease-in-out infinite;
+      }
+      @keyframes wink-to-line {
+        0%,
+        58%,
+        78%,
+        100% {
+          transform: scale(1, 1);
+        }
+        66%,
+        72% {
+          transform: scale(1.9, 0.28);
+        }
+      }
+      .morph-sheet {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        background: var(--teal);
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 36px 28px 28px;
+        transform: translateY(100%);
+      }
+      .morph-sheet h2 {
+        font-family: Fraunces, serif;
+        font-weight: 500;
+        letter-spacing: -0.03em;
+        font-size: clamp(2rem, 4vw, 3.2rem);
+        margin: 0 0 8px;
+        max-width: 16ch;
+      }
+      .morph-sheet p {
+        margin: 0;
+        color: var(--ink);
+        max-width: 42ch;
+      }
+      .morph-sheet .btn.primary {
+        background: var(--gold);
+        color: var(--ink);
+      }
+      .reveal-float {
+        opacity: 0;
+      }
+      .morph-phone {
+        align-self: center;
+        width: min(340px, 86%);
+        background: var(--card);
+        color: var(--ink);
+        border-radius: 28px;
+        padding: 18px;
+        box-shadow: var(--shadow);
+      }
+      .morph-phone .slot {
+        pointer-events: none;
+      }
+      .morph-sheet-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 860px) {
+        .features,
+        .split,
+        .week,
+        .exercise,
+        .choices {
+          grid-template-columns: 1fr;
+        }
+        nav.main .hide-sm {
+          display: none;
+        }
+        .hero {
+          min-height: auto;
+          padding-top: 88px;
+        }
+        .hero-morph-pin {
+          top: 64px;
+          height: calc(100vh - 64px);
+        }
+        .hero-morph-stage {
+          height: calc(100vh - 84px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .hero-morph {
+          height: auto;
+        }
+        .hero-morph-pin {
+          position: relative;
+          top: 0;
+          height: auto;
+          overflow: visible;
+          padding: 16px 0 28px;
+        }
+        .hero-morph-stage {
+          height: auto;
+          min-height: 78vh;
+        }
+        .morph-card,
+        .morph-verbs,
+        .morph-sheet {
+          position: relative;
+          left: auto;
+          top: auto;
+          transform: none !important;
+        }
+        .morph-card {
+          margin: 10px auto;
+        }
+        .morph-verbs,
+        .morph-sheet,
+        .reveal-float,
+        .morph-wink {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+        .morph-wink .wink-eye {
+          animation: none;
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header" id="header">
+      <a class="brand" href="#/" data-route="/">Angol <em>Online</em></a>
+      <nav class="main" id="nav"></nav>
+    </header>
+    <main id="app"></main>
+    <footer class="site">
+      <div>Angol Online · online és személyes órák · Europe/Budapest</div>
+      <div>hello@enangolom.hu · a foglalás kérés, a tanár hagyja jóvá</div>
+    </footer>
+    <script>
+      const routes = {
+        "/": home,
+        "/teach": teach,
+        "/about": about,
+        "/contact": contact,
+        "/book": book,
+        "/book/change": changeBooking,
+        "/book/how": howBooking,
+        "/login": login,
+        "/portal": portal,
+        "/portal/exercises/1": exercise,
+        "/admin": admin,
+        "/admin/reservations": reservations,
+      };
 
-const publicNav = [
-  ["/teach", "Tanítás"],
-  ["/about", "Rólam"],
-  ["/contact", "Kapcsolat"],
-  ["/book", "Időpont"],
-  ["/login", "Tanulói oldal"],
-];
+      const publicNav = [
+        ["/teach", "Tanítás"],
+        ["/about", "Rólam"],
+        ["/contact", "Kapcsolat"],
+        ["/book", "Időpont"],
+        ["/login", "Tanulói oldal"],
+      ];
 
-function path() {
-  const h = location.hash.replace(/^#/, "") || "/";
-  return h.split("?")[0];
-}
+      function path() {
+        const h = location.hash.replace(/^#/, "") || "/";
+        return h.split("?")[0];
+      }
 
-function link(href, label, cls = "") {
-  const active = path() === href ? " active" : "";
-  return `<a class="${cls}${active}" href="#${href}" data-route="${href}">${label}</a>`;
-}
+      function link(href, label, cls = "") {
+        const active = path() === href ? " active" : "";
+        return `<a class="${cls}${active}" href="#${href}" data-route="${href}">${label}</a>`;
+      }
 
-function renderNav() {
-  const p = path();
-  const header = document.getElementById("header");
-  header.classList.toggle("solid", p !== "/");
-  if (p.startsWith("/admin")) {
-    document.getElementById("nav").innerHTML =
-      link("/admin", "Áttekintés") + link("/admin/reservations", "Foglalások") + link("/", "Kijelentkezés");
-    return;
-  }
-  if (p.startsWith("/portal")) {
-    document.getElementById("nav").innerHTML =
-      link("/portal", "Portál") + link("/book", "Időpontkérés") + link("/", "Kijelentkezés");
-    return;
-  }
-  document.getElementById("nav").innerHTML = publicNav.map(([h, l], i) => {
-    if (i >= 3) return `<span class="hide-sm">${link(h, l, i === 4 ? "btn ink" : "")}</span>`;
-    return `<span class="hide-sm">${link(h, l)}</span>`;
-  }).join("") + link("/book", "Időpont", "btn primary");
-}
+      function renderNav() {
+        const p = path();
+        const header = document.getElementById("header");
+        header.classList.toggle("solid", p !== "/");
+        if (p.startsWith("/admin")) {
+          document.getElementById("nav").innerHTML =
+            link("/admin", "Áttekintés") +
+            link("/admin/reservations", "Foglalások") +
+            link("/", "Kijelentkezés");
+          return;
+        }
+        if (p.startsWith("/portal")) {
+          document.getElementById("nav").innerHTML =
+            link("/portal", "Portál") +
+            link("/book", "Időpontkérés") +
+            link("/", "Kijelentkezés");
+          return;
+        }
+        document.getElementById("nav").innerHTML =
+          publicNav
+            .map(([h, l], i) => {
+              if (i >= 3)
+                return `<span class="hide-sm">${link(h, l, i === 4 ? "btn ink" : "")}</span>`;
+              return `<span class="hide-sm">${link(h, l)}</span>`;
+            })
+            .join("") + link("/book", "Időpont", "btn primary");
+      }
 
-let heroMorphCleanup = null;
+      let heroMorphCleanup = null;
 
-function mount(html) {
-  if (heroMorphCleanup) {
-    heroMorphCleanup();
-    heroMorphCleanup = null;
-  }
-  document.getElementById("app").innerHTML = html;
-  renderNav();
-  window.scrollTo(0, 0);
-}
+      function mount(html) {
+        if (heroMorphCleanup) {
+          heroMorphCleanup();
+          heroMorphCleanup = null;
+        }
+        document.getElementById("app").innerHTML = html;
+        renderNav();
+        window.scrollTo(0, 0);
+      }
 
-function clamp(n, min, max) {
-  return Math.min(max, Math.max(min, n));
-}
+      function clamp(n, min, max) {
+        return Math.min(max, Math.max(min, n));
+      }
 
-function mix(a, b, t) {
-  return a + (b - a) * t;
-}
+      function mix(a, b, t) {
+        return a + (b - a) * t;
+      }
 
-function range(progress, start, end) {
-  if (end === start) return progress >= end ? 1 : 0;
-  return clamp((progress - start) / (end - start), 0, 1);
-}
+      function range(progress, start, end) {
+        if (end === start) return progress >= end ? 1 : 0;
+        return clamp((progress - start) / (end - start), 0, 1);
+      }
 
-function initHeroMorph() {
-  const track = document.getElementById("hero-morph");
-  if (!track) return;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const title = track.querySelector(".hero-morph-title");
-  const cards = [...track.querySelectorAll(".morph-card")];
-  const verbs = track.querySelector(".morph-verbs");
-  const sheet = track.querySelector(".morph-sheet");
-  const phone = track.querySelector(".morph-phone");
-  const stage = track.querySelector(".hero-morph-stage");
-  const arcStarts = () => {
-    const radius = Math.min(stage.clientWidth * 0.36, 320) * (window.innerWidth < 860 ? 0.72 : 1);
-    const drop = Math.min(stage.clientHeight * 0.16, 120);
-    return cards.map((_, i) => {
-      const t = cards.length === 1 ? 0.5 : i / (cards.length - 1);
-      const angle = Math.PI - t * Math.PI;
-      return [Math.cos(angle) * radius, drop + Math.sin(angle) * radius * 0.62];
-    });
-  };
+      function initHeroMorph() {
+        const track = document.getElementById("hero-morph");
+        if (!track) return;
+        const reduce = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        const title = track.querySelector(".hero-morph-title");
+        const cards = [...track.querySelectorAll(".morph-card")];
+        const verbs = track.querySelector(".morph-verbs");
+        const wink = track.querySelector(".morph-wink");
+        const sheet = track.querySelector(".morph-sheet");
+        const phone = track.querySelector(".morph-phone");
+        const stage = track.querySelector(".hero-morph-stage");
+        const arcStarts = () => {
+          const radius =
+            Math.min(stage.clientWidth * 0.36, 320) *
+            (window.innerWidth < 860 ? 0.72 : 1);
+          const drop = Math.min(stage.clientHeight * 0.16, 120);
+          return cards.map((_, i) => {
+            const t = cards.length === 1 ? 0.5 : i / (cards.length - 1);
+            const angle = Math.PI - t * Math.PI;
+            return [
+              Math.cos(angle) * radius,
+              drop + Math.sin(angle) * radius * 0.62,
+            ];
+          });
+        };
 
-  const paint = () => {
-    if (reduce) return;
-    const rect = track.getBoundingClientRect();
-    const total = track.offsetHeight - window.innerHeight;
-    const progress = total <= 0 ? 0 : clamp(-rect.top / total, 0, 1);
-    const starts = arcStarts();
+        const paint = () => {
+          if (reduce) return;
+          const rect = track.getBoundingClientRect();
+          const total = track.offsetHeight - window.innerHeight;
+          const progress = total <= 0 ? 0 : clamp(-rect.top / total, 0, 1);
+          const starts = arcStarts();
 
-    const titleOut = range(progress, 0, 0.12);
-    title.style.opacity = String(1 - titleOut);
-    title.style.transform = `scale(${mix(1, 0.92, titleOut)})`;
+          const titleOut = range(progress, 0, 0.12);
+          title.style.opacity = String(1 - titleOut);
+          title.style.transform = `scale(${mix(1, 0.92, titleOut)})`;
 
-    const converge = range(progress, 0, 0.22);
-    const cardFade = progress < 0.22 ? 1 : 1 - range(progress, 0.22, 0.28);
-    cards.forEach((card, i) => {
-      const [sx, sy] = starts[i];
-      const x = mix(sx, 0, converge);
-      const y = mix(sy, 0, converge);
-      const scale = mix(0.86, 1, converge) * mix(1, 0.4, range(progress, 0.25, 0.4));
-      card.style.opacity = String(cardFade);
-      card.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${scale})`;
-    });
+          const converge = range(progress, 0, 0.22);
+          const cardFade =
+            progress < 0.22 ? 1 : 1 - range(progress, 0.22, 0.28);
+          cards.forEach((card, i) => {
+            const [sx, sy] = starts[i];
+            const x = mix(sx, 0, converge);
+            const y = mix(sy, 0, converge);
+            const scale =
+              mix(0.86, 1, converge) * mix(1, 0.4, range(progress, 0.25, 0.4));
+            card.style.opacity = String(cardFade);
+            card.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${scale})`;
+          });
 
-    const verbsIn = range(progress, 0.24, 0.32);
-    const verbsOut = range(progress, 0.44, 0.48);
-    verbs.style.opacity = String(verbsIn * (1 - verbsOut));
-    verbs.style.transform = `translateY(${mix(48, 0, verbsIn)}px)`;
+          const verbsIn = range(progress, 0.24, 0.32);
+          const winkIn = range(progress, 0.32, 0.37);
+          const verbsOut = range(progress, 0.44, 0.48);
+          verbs.style.opacity = String(verbsIn * (1 - verbsOut));
+          verbs.style.transform = `translateY(${mix(48, 0, verbsIn)}px)`;
+          wink.style.opacity = String(winkIn * (1 - verbsOut));
+          wink.style.transform = `translateY(${mix(16, 0, winkIn)}px)`;
 
-    const sheetIn = range(progress, 0.45, 0.65);
-    sheet.style.transform = `translateY(${mix(100, 0, sheetIn)}%)`;
-    const phoneIn = range(progress, 0.68, 0.9);
-    phone.style.opacity = String(range(progress, 0.65, 0.72));
-    phone.style.transform = `translateY(${mix(80, 0, phoneIn)}px) scale(${mix(0.86, 1, phoneIn)})`;
-  };
+          const sheetIn = range(progress, 0.45, 0.65);
+          sheet.style.transform = `translateY(${mix(100, 0, sheetIn)}%)`;
+          const phoneIn = range(progress, 0.68, 0.9);
+          phone.style.opacity = String(range(progress, 0.65, 0.72));
+          phone.style.transform = `translateY(${mix(80, 0, phoneIn)}px) scale(${mix(0.86, 1, phoneIn)})`;
+        };
 
-  let frame = 0;
-  const onScroll = () => {
-    if (frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      paint();
-    });
-  };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll);
-  paint();
-  heroMorphCleanup = () => {
-    window.removeEventListener("scroll", onScroll);
-    window.removeEventListener("resize", onScroll);
-    if (frame) cancelAnimationFrame(frame);
-  };
-}
+        let frame = 0;
+        const onScroll = () => {
+          if (frame) return;
+          frame = requestAnimationFrame(() => {
+            frame = 0;
+            paint();
+          });
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll);
+        paint();
+        heroMorphCleanup = () => {
+          window.removeEventListener("scroll", onScroll);
+          window.removeEventListener("resize", onScroll);
+          if (frame) cancelAnimationFrame(frame);
+        };
+      }
 
-function initOfferReveal() {
-  const section = document.getElementById("offer-reveal");
-  if (!section) return;
-  const items = [...section.querySelectorAll(".reveal-float")];
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const starts = [
-    [0, 36],
-    [0, 28],
-    [-40, 48],
-    [-28, 56],
-    [40, 48],
-  ];
+      function initOfferReveal() {
+        const section = document.getElementById("offer-reveal");
+        if (!section) return;
+        const items = [...section.querySelectorAll(".reveal-float")];
+        const reduce = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        const starts = [
+          [0, 56],
+          [0, 48],
+          [-40, 108],
+          [-28, 116],
+          [40, 108],
+        ];
 
-  const paint = () => {
-    if (reduce) {
-      items.forEach((el) => {
-        el.style.opacity = "1";
-        el.style.transform = "none";
-      });
-      return;
-    }
-    const rect = section.getBoundingClientRect();
-    const start = window.innerHeight * 0.95;
-    const end = window.innerHeight * 0.42;
-    const progress = clamp((start - rect.top) / (start - end), 0, 1);
-    items.forEach((el, i) => {
-      const local = clamp((progress - i * 0.08) / 0.5, 0, 1);
-      const [fromX, fromY] = starts[i] || [0, 40];
-      el.style.opacity = String(local);
-      el.style.transform = `translate(${mix(fromX, 0, local)}px, ${mix(fromY, 0, local)}px) scale(${mix(0.92, 1, local)})`;
-    });
-  };
+        const paint = () => {
+          if (reduce) {
+            items.forEach((el) => {
+              el.style.opacity = "1";
+              el.style.transform = "none";
+            });
+            return;
+          }
+          const rect = section.getBoundingClientRect();
+          const start = window.innerHeight * 0.95;
+          const end = window.innerHeight * 0.42;
+          const progress = clamp((start - rect.top) / (start - end), 0, 1);
+          items.forEach((el, i) => {
+            const local = clamp((progress - i * 0.08) / 0.5, 0, 1);
+            const [fromX, fromY] = starts[i] || [0, 40];
+            el.style.opacity = String(local);
+            el.style.transform = `translate(${mix(fromX, 0, local)}px, ${mix(fromY, 0, local)}px) scale(${mix(0.92, 1, local)})`;
+          });
+        };
 
-  let frame = 0;
-  const onScroll = () => {
-    if (frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      paint();
-    });
-  };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll);
-  paint();
-  const previous = heroMorphCleanup;
-  heroMorphCleanup = () => {
-    if (previous) previous();
-    window.removeEventListener("scroll", onScroll);
-    window.removeEventListener("resize", onScroll);
-    if (frame) cancelAnimationFrame(frame);
-  };
-}
+        let frame = 0;
+        const onScroll = () => {
+          if (frame) return;
+          frame = requestAnimationFrame(() => {
+            frame = 0;
+            paint();
+          });
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll);
+        paint();
+        const previous = heroMorphCleanup;
+        heroMorphCleanup = () => {
+          if (previous) previous();
+          window.removeEventListener("scroll", onScroll);
+          window.removeEventListener("resize", onScroll);
+          if (frame) cancelAnimationFrame(frame);
+        };
+      }
 
-function home() {
-  mount(`
+      function home() {
+        mount(`
     <div class="hero-morph" id="hero-morph">
       <div class="hero-morph-pin">
         <div class="hero-morph-stage">
@@ -525,13 +1088,20 @@ function home() {
           </div>
           <article class="morph-card c-teal"><strong>Egyszerű órafoglalás</strong><span>Csak a szabad idők látszanak. Kiválasztod, kéred, a tanár jóváhagyja.</span></article>
           <article class="morph-card c-gold"><strong>Személyre szabott órák</strong><span>A szintedre, a célodra, a tempódra.</span></article>
-          <article class="morph-card c-ink"><strong>Beszédfejlesztés</strong><span>Órán sokat beszélünk, a te céljaidra építve.</span></article>
-          <article class="morph-card c-soft"><strong>Interaktív feladatok</strong><span>Otthon rövid, mozgó feladatokon gyakorolsz.</span></article>
-          <article class="morph-card c-sand"><strong>Első beszélgetés ingyen</strong><span>Szintfelmérés, célok, tudnivalók. Kb. 30 perc.</span></article>
+          <article class="morph-card c-soft"><strong>Beszédfejlesztés</strong><span>Órán sokat beszélünk, a te céljaidra építve.</span></article>
+          <article class="morph-card c-gold"><strong>Interaktív feladatok</strong><span>Otthon rövid, mozgó feladatokon gyakorolsz.</span></article>
+          <article class="morph-card c-teal"><strong>Első beszélgetés ingyen</strong><span>Szintfelmérés, célok, tudnivalók. Kb. 30 perc.</span></article>
           <div class="morph-verbs" aria-hidden="true">
             <div>Foglalj</div>
             <div>Beszélj</div>
             <div>Gyakorolj</div>
+            <span class="morph-wink" aria-hidden="true">
+              <svg viewBox="0 0 72 64" fill="none">
+                <circle cx="24" cy="20" r="5" fill="#003F47"></circle>
+                <circle class="wink-eye" cx="48" cy="20" r="5" fill="#003F47"></circle>
+                <path d="M20 40c6 12 26 12 32 0" stroke="#003F47" stroke-width="5.5" stroke-linecap="round"></path>
+              </svg>
+            </span>
           </div>
           <div class="morph-sheet">
             <div>
@@ -575,32 +1145,32 @@ function home() {
       </div>
     </section>
   `);
-  initHeroMorph();
-  initOfferReveal();
-}
+        initHeroMorph();
+        initOfferReveal();
+      }
 
-function teach() {
-  mount(`
+      function teach() {
+        mount(`
     <div class="page-hero"><h1>Tanítás</h1><p class="sub" style="margin-left:0;text-align:left">Nyelvek, szintek, az óra menete. Ez magyarázó oldal, linkkel a foglaláshoz és a feladatokhoz.</p></div>
     <section class="block split">
       <div class="card"><h3>Angol, a te szinteden</h3><p>Kezdőtől a magabiztos beszédig. Az óra online vagy személyesen, a tanár időzónájában (Europe/Budapest), 50 perces egységekben.</p></div>
       <div class="card"><h3>Egy óra</h3><p>Beszélgetés, egy nyelvtani pont, aztán egy feladat, amit otthon befejezhetsz. Az első alkalom körülbelül 30 perc, ingyen.</p><p style="margin-top:14px"><a class="btn primary" href="#/book">Szabad időpontok</a></p></div>
     </section>
   `);
-}
+      }
 
-function about() {
-  mount(`
+      function about() {
+        mount(`
     <div class="page-hero"><h1>Rólam</h1><p class="sub" style="margin-left:0;text-align:left">Rövid életrajz és gyakorlati tudnivalók. A végleges szöveg a tanár saját mondata lesz.</p></div>
     <section class="block split">
       <article class="card"><h3>A tanár</h3><p>Angolt tanítok, egy embernek egyszerre. Az órák online vagy személyesen zajlanak. A magyarázat magyarul indul, aztán egyre több az angol.</p></article>
       <article class="card"><h3>Gyakorlati részletek</h3><p>Időzóna: Europe/Budapest. Órahossz: 50 perc. Foglalási ablak: 28 nap. Fizetés és videóhívás-link ebben a változatban még nincs.</p></article>
     </section>
   `);
-}
+      }
 
-function contact() {
-  mount(`
+      function contact() {
+        mount(`
     <div class="page-hero"><h1>Kapcsolat</h1><p class="sub" style="margin-left:0;text-align:left">Név, email, üzenet. A tanár az adminban olvassa. Emailküldés csak akkor megy ki, ha be van állítva.</p></div>
     <section class="block" style="max-width:560px">
       <form class="card stack" id="contact-form">
@@ -612,55 +1182,76 @@ function contact() {
       </form>
     </section>
   `);
-  document.getElementById("contact-form").onsubmit = (e) => {
-    e.preventDefault();
-    document.getElementById("toast").style.display = "block";
-  };
-}
+        document.getElementById("contact-form").onsubmit = (e) => {
+          e.preventDefault();
+          document.getElementById("toast").style.display = "block";
+        };
+      }
 
-const days = [
-  ["Hétfő", []],
-  ["Kedd", ["13:45", "15:00"]],
-  ["Szerda", ["10:10", "13:45", "15:00"]],
-  ["Csütörtök", ["10:10", "13:45", "15:00"]],
-  ["Péntek", []],
-];
+      const days = [
+        ["Hétfő", []],
+        ["Kedd", ["13:45", "15:00"]],
+        ["Szerda", ["10:10", "13:45", "15:00"]],
+        ["Csütörtök", ["10:10", "13:45", "15:00"]],
+        ["Péntek", []],
+      ];
 
-function bookingMenu(current) {
-  const items = [
-    ["/book", "Foglalás", "Kiválasztod a szabad időt. A kérés függőben marad, amíg a tanár nem dönt."],
-    ["/book/change", "Lemondás, módosítás", "Egy meglévő kérést másik szabad időre teszel, vagy lemondod."],
-    ["/book/how", "Hogyan működik?", "Rövid magyarázat: ki mit lát, és mikor megy ki az email."],
-  ];
-  return `<div class="choices">${items.map(([href, title, text]) =>
-    `<a class="choice${href === current ? " on" : ""}" href="#${href}"><strong>${title}</strong><span>${text}</span></a>`
-  ).join("")}</div>`;
-}
+      function bookingMenu(current) {
+        const items = [
+          [
+            "/book",
+            "Foglalás",
+            "Kiválasztod a szabad időt. A kérés függőben marad, amíg a tanár nem dönt.",
+          ],
+          [
+            "/book/change",
+            "Lemondás, módosítás",
+            "Egy meglévő kérést másik szabad időre teszel, vagy lemondod.",
+          ],
+          [
+            "/book/how",
+            "Hogyan működik?",
+            "Rövid magyarázat: ki mit lát, és mikor megy ki az email.",
+          ],
+        ];
+        return `<div class="choices">${items
+          .map(
+            ([href, title, text]) =>
+              `<a class="choice${href === current ? " on" : ""}" href="#${href}"><strong>${title}</strong><span>${text}</span></a>`,
+          )
+          .join("")}</div>`;
+      }
 
-function weekHtml() {
-  return `<div class="week" id="week">${days.map(([name, slots]) => `
+      function weekHtml() {
+        return `<div class="week" id="week">${days
+          .map(
+            ([name, slots]) => `
     <div class="day">
       <h3>${name}</h3>
       ${slots.length ? slots.map((t) => `<button type="button" class="slot" data-time="${name} ${t}">${t}</button>`).join("") : `<div class="empty">nincs szabad idő</div>`}
-    </div>`).join("")}</div>`;
-}
+    </div>`,
+          )
+          .join("")}</div>`;
+      }
 
-function bindSlots(onPick) {
-  let picked = null;
-  document.querySelectorAll(".slot").forEach((b) => {
-    b.onclick = () => {
-      document.querySelectorAll(".slot").forEach((x) => x.classList.remove("on"));
-      b.classList.add("on");
-      picked = b.dataset.time;
-      onPick(picked);
-    };
-  });
-  return () => picked;
-}
+      function bindSlots(onPick) {
+        let picked = null;
+        document.querySelectorAll(".slot").forEach((b) => {
+          b.onclick = () => {
+            document
+              .querySelectorAll(".slot")
+              .forEach((x) => x.classList.remove("on"));
+            b.classList.add("on");
+            picked = b.dataset.time;
+            onPick(picked);
+          };
+        });
+        return () => picked;
+      }
 
-function book() {
-  const student = sessionStorage.getItem("role") === "student";
-  mount(`
+      function book() {
+        const student = sessionStorage.getItem("role") === "student";
+        mount(`
     <div class="page-hero">
       <h1>Időpontkérés</h1>
       <p class="sub" style="margin-left:0;text-align:left">Csak a foglalható időpontok látszanak. Hétfő és péntek üres, ha nincs nyitva. Az idő Europe/Budapest szerint van.</p>
@@ -670,51 +1261,64 @@ function book() {
       ${weekHtml()}
       <form class="card stack" id="book-form" style="margin-top:18px">
         <div class="note" id="picked">Válassz egy időpontot a naptárból.</div>
-        ${student ? `<p style="margin:0;color:var(--slate)">Bejelentkezve. A név és az email a fiókból kerül a kérésre.</p>
-          <label>Megjegyzés, ha van<textarea name="note" rows="3" placeholder="opcionális"></textarea></label>` : `
+        ${
+          student
+            ? `<p style="margin:0;color:var(--slate)">Bejelentkezve. A név és az email a fiókból kerül a kérésre.</p>
+          <label>Megjegyzés, ha van<textarea name="note" rows="3" placeholder="opcionális"></textarea></label>`
+            : `
           <label>Név<input name="name" required /></label>
           <label>Email<input type="email" name="email" required /></label>
           <fieldset class="stack" style="border:0;padding:0;margin:0">
             <legend style="font-weight:600;margin-bottom:8px">Angol szint</legend>
             <div class="chip-row">
-              ${["A1","A2","B1","B2","C1","C2","Még nem tudom"].map((level) =>
-                `<label><input type="radio" name="level" value="${level}" required /><span class="chip">${level}</span></label>`
-              ).join("")}
+              ${["A1", "A2", "B1", "B2", "C1", "C2", "Még nem tudom"]
+                .map(
+                  (level) =>
+                    `<label><input type="radio" name="level" value="${level}" required /><span class="chip">${level}</span></label>`,
+                )
+                .join("")}
             </div>
           </fieldset>
           <fieldset class="stack" style="border:0;padding:0;margin:0">
             <legend style="font-weight:600;margin-bottom:8px">Milyen anyagon szeretnél tanulni?</legend>
             <div class="chip-row">
-              ${["Általános","Üzleti","Nyelvvizsga","Beszéd"].map((kind) =>
-                `<label><input type="radio" name="material" value="${kind}" required /><span class="chip">${kind}</span></label>`
-              ).join("")}
+              ${["Általános", "Üzleti", "Nyelvvizsga", "Beszéd"]
+                .map(
+                  (kind) =>
+                    `<label><input type="radio" name="material" value="${kind}" required /><span class="chip">${kind}</span></label>`,
+                )
+                .join("")}
             </div>
           </fieldset>
           <label>Megjegyzés<textarea name="note" rows="3" placeholder="opcionális"></textarea></label>
-        `}
+        `
+        }
         <button class="btn primary" type="submit">Kérem az időpontot</button>
         <div class="toast" id="toast"></div>
       </form>
     </section>
   `);
-  const picked = bindSlots((time) => {
-    document.getElementById("picked").textContent = `Kiválasztva: ${time}. Ez még kérés, nem visszaigazolás.`;
-  });
-  document.getElementById("book-form").onsubmit = (e) => {
-    e.preventDefault();
-    const toast = document.getElementById("toast");
-    toast.style.display = "block";
-    const data = new FormData(e.target);
-    const extra = data.get("level") ? ` Szint: ${data.get("level")}. Anyag: ${data.get("material")}.` : "";
-    toast.textContent = picked()
-      ? `${picked()} függőben.${extra} Email megy neked és a tanárnak. Ha közben elfoglalják az időt, a rendszer szól, és az idő újra szabad marad a másiknak.`
-      : "Előbb válassz időpontot.";
-  };
-}
+        const picked = bindSlots((time) => {
+          document.getElementById("picked").textContent =
+            `Kiválasztva: ${time}. Ez még kérés, nem visszaigazolás.`;
+        });
+        document.getElementById("book-form").onsubmit = (e) => {
+          e.preventDefault();
+          const toast = document.getElementById("toast");
+          toast.style.display = "block";
+          const data = new FormData(e.target);
+          const extra = data.get("level")
+            ? ` Szint: ${data.get("level")}. Anyag: ${data.get("material")}.`
+            : "";
+          toast.textContent = picked()
+            ? `${picked()} függőben.${extra} Email megy neked és a tanárnak. Ha közben elfoglalják az időt, a rendszer szól, és az idő újra szabad marad a másiknak.`
+            : "Előbb válassz időpontot.";
+        };
+      }
 
-function changeBooking() {
-  const student = sessionStorage.getItem("role") === "student";
-  mount(`
+      function changeBooking() {
+        const student = sessionStorage.getItem("role") === "student";
+        mount(`
     <div class="page-hero">
       <h1>Lemondás, módosítás</h1>
       <p class="sub" style="margin-left:0;text-align:left">A meglévő órát másik szabad időpontra teszed, vagy lemondod. Mindkettőtökről email megy.</p>
@@ -723,11 +1327,13 @@ function changeBooking() {
       ${bookingMenu("/book/change")}
       <form class="card stack" id="find-form">
         <h3 style="margin:0">Melyik óra</h3>
-        ${student
-          ? `<p style="margin:0">Szerda 10:10 · jóváhagyva · a te fiókod</p>`
-          : `<label>Email, amivel kérted<input type="email" name="email" required placeholder="anna@example.com" /></label>
+        ${
+          student
+            ? `<p style="margin:0">Szerda 10:10 · jóváhagyva · a te fiókod</p>`
+            : `<label>Email, amivel kérted<input type="email" name="email" required placeholder="anna@example.com" /></label>
              <button class="btn quiet" type="submit">Megkeresem</button>
-             <p id="found" style="margin:0;display:none">Kedd 15:00 · függőben · Nagy Anna</p>`}
+             <p id="found" style="margin:0;display:none">Kedd 15:00 · függőben · Nagy Anna</p>`
+        }
         <div class="row-actions">
           <button class="btn quiet" type="button" id="cancel">Lemondom</button>
         </div>
@@ -739,28 +1345,28 @@ function changeBooking() {
       <div class="toast" id="move-toast"></div>
     </section>
   `);
-  const find = document.getElementById("find-form");
-  if (find && !student) {
-    find.onsubmit = (e) => {
-      e.preventDefault();
-      document.getElementById("found").style.display = "block";
-    };
-  }
-  document.getElementById("cancel").onclick = () => {
-    document.getElementById("cancel-toast").style.display = "block";
-  };
-  const picked = bindSlots(() => {});
-  document.getElementById("move").onclick = () => {
-    const toast = document.getElementById("move-toast");
-    toast.style.display = "block";
-    toast.textContent = picked()
-      ? `Átrakva ide: ${picked()}. A régi idő felszabadul. Email megy neked és a tanárnak.`
-      : "Válassz egy új szabad időt.";
-  };
-}
+        const find = document.getElementById("find-form");
+        if (find && !student) {
+          find.onsubmit = (e) => {
+            e.preventDefault();
+            document.getElementById("found").style.display = "block";
+          };
+        }
+        document.getElementById("cancel").onclick = () => {
+          document.getElementById("cancel-toast").style.display = "block";
+        };
+        const picked = bindSlots(() => {});
+        document.getElementById("move").onclick = () => {
+          const toast = document.getElementById("move-toast");
+          toast.style.display = "block";
+          toast.textContent = picked()
+            ? `Átrakva ide: ${picked()}. A régi idő felszabadul. Email megy neked és a tanárnak.`
+            : "Válassz egy új szabad időt.";
+        };
+      }
 
-function howBooking() {
-  mount(`
+      function howBooking() {
+        mount(`
     <div class="page-hero">
       <h1>Hogyan működik?</h1>
       <p class="sub" style="margin-left:0;text-align:left">Szöveges magyarázat. A naptár csak a szabad időket mutatja, a saját kérésed pedig a tanulói oldalon is megvan, ha van fiókod.</p>
@@ -775,10 +1381,10 @@ function howBooking() {
       </article>
     </section>
   `);
-}
+      }
 
-function login() {
-  mount(`
+      function login() {
+        mount(`
     <div class="page-hero"><h1>Belépés</h1><p class="sub" style="margin-left:0;text-align:left">Tanár és diák ugyanitt. Az első belépés után a diák csak a jelszót cserélheti, amíg az ideiglenes jelszó él.</p></div>
     <section class="block" style="max-width:460px">
       <form class="card stack" id="login-form">
@@ -789,19 +1395,19 @@ function login() {
       </form>
     </section>
   `);
-  document.getElementById("login-form").onsubmit = (e) => {
-    e.preventDefault();
-    sessionStorage.setItem("role", "student");
-    location.hash = "#/portal";
-  };
-  document.getElementById("as-teacher").onclick = () => {
-    sessionStorage.setItem("role", "teacher");
-    location.hash = "#/admin";
-  };
-}
+        document.getElementById("login-form").onsubmit = (e) => {
+          e.preventDefault();
+          sessionStorage.setItem("role", "student");
+          location.hash = "#/portal";
+        };
+        document.getElementById("as-teacher").onclick = () => {
+          sessionStorage.setItem("role", "teacher");
+          location.hash = "#/admin";
+        };
+      }
 
-function portal() {
-  mount(`
+      function portal() {
+        mount(`
     <div class="page-hero"><h1>Tanulói oldal</h1><p class="sub" style="margin-left:0;text-align:left">A saját óráid és a kiosztott feladatok. Időpontot a foglaló oldalon kérsz, név és email nélkül.</p></div>
     <section class="block split">
       <article class="card">
@@ -823,10 +1429,10 @@ function portal() {
       </article>
     </section>
   `);
-}
+      }
 
-function exercise() {
-  mount(`
+      function exercise() {
+        mount(`
     <div class="page-hero">
       <h1>Feladat</h1>
       <p class="sub" style="margin-left:0;text-align:left">Először egy rövid magyarázat. A buborék csak fölévitelre vagy koppintásra látszik. Utána jönnek a konkrét feladatok.</p>
@@ -859,17 +1465,20 @@ function exercise() {
       </aside>
     </section>
   `);
-  const tip = document.getElementById("tip");
-  tip.onclick = () => tip.classList.toggle("open");
-  document.querySelector("[data-say]").onclick = (e) => e.currentTarget.classList.add("said");
-  document.getElementById("send").onclick = () => { document.getElementById("toast").style.display = "block"; };
-}
+        const tip = document.getElementById("tip");
+        tip.onclick = () => tip.classList.toggle("open");
+        document.querySelector("[data-say]").onclick = (e) =>
+          e.currentTarget.classList.add("said");
+        document.getElementById("send").onclick = () => {
+          document.getElementById("toast").style.display = "block";
+        };
+      }
 
-function admin() {
-  mount(`
+      function admin() {
+        mount(`
     <div class="page-hero"><h1>Admin</h1>
       <div class="admin-nav">
-        ${["/admin","Áttekintés","/admin/availability","Elérhetőség","/admin/reservations","Foglalások","/admin/messages","Üzenetek","/admin/students","Diákok","/admin/exercises","Feladatok"].reduce((html, item, i, arr) => i % 2 ? html : html + `<a class="${item === "/admin" ? "active" : ""}" href="#${item}">${arr[i+1]}</a>`, "")}
+        ${["/admin", "Áttekintés", "/admin/availability", "Elérhetőség", "/admin/reservations", "Foglalások", "/admin/messages", "Üzenetek", "/admin/students", "Diákok", "/admin/exercises", "Feladatok"].reduce((html, item, i, arr) => (i % 2 ? html : html + `<a class="${item === "/admin" ? "active" : ""}" href="#${item}">${arr[i + 1]}</a>`), "")}
       </div>
     </div>
     <section class="block" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
@@ -878,42 +1487,55 @@ function admin() {
       <article class="card"><h3>1</h3><p>piszkozat feladat</p></article>
     </section>
   `);
-}
+      }
 
-function reservations() {
-  const rows = [
-    ["Kedd 13:45", "Nagy Anna", "függő", true],
-    ["Kedd 15:00", "Kiss Bence", "függő", true],
-    ["Szerda 10:10", "diák fiók", "jóváhagyva", false],
-  ];
-  mount(`
+      function reservations() {
+        const rows = [
+          ["Kedd 13:45", "Nagy Anna", "függő", true],
+          ["Kedd 15:00", "Kiss Bence", "függő", true],
+          ["Szerda 10:10", "diák fiók", "jóváhagyva", false],
+        ];
+        mount(`
     <div class="page-hero"><h1>Hét nézet</h1><p class="sub" style="margin-left:0;text-align:left">Függő kérés: jóváhagyás, elutasítás, törlés. Jóváhagyott óra: teljesített vagy törlés. Az elutasított nem foglalja az időt.</p></div>
     <section class="block card">
       <table>
         <tr><th>Idő</th><th>Ki kérte</th><th>Állapot</th><th></th></tr>
-        ${rows.map((r, i) => `<tr>
+        ${rows
+          .map(
+            (r, i) => `<tr>
           <td>${r[0]}</td><td>${r[1]}</td><td id="st-${i}">${r[2]}</td>
-          <td class="row-actions">${r[3]
-            ? `<button data-act="confirmed" data-i="${i}">Jóváhagy</button><button data-act="denied" data-i="${i}">Elutasít</button><button data-act="gone" data-i="${i}">Töröl</button>`
-            : `<button data-act="completed" data-i="${i}">Teljesített</button><button data-act="gone" data-i="${i}">Töröl</button>`}
-          </td></tr>`).join("")}
+          <td class="row-actions">${
+            r[3]
+              ? `<button data-act="confirmed" data-i="${i}">Jóváhagy</button><button data-act="denied" data-i="${i}">Elutasít</button><button data-act="gone" data-i="${i}">Töröl</button>`
+              : `<button data-act="completed" data-i="${i}">Teljesített</button><button data-act="gone" data-i="${i}">Töröl</button>`
+          }
+          </td></tr>`,
+          )
+          .join("")}
       </table>
     </section>
   `);
-  document.querySelectorAll("[data-act]").forEach((b) => {
-    b.onclick = () => {
-      const cell = document.getElementById("st-" + b.dataset.i);
-      cell.textContent = b.dataset.act === "gone" ? "törölve, az idő újra szabad" : ({confirmed:"jóváhagyva", denied:"elutasítva, az idő szabad", completed:"teljesített"})[b.dataset.act];
-    };
-  });
-}
+        document.querySelectorAll("[data-act]").forEach((b) => {
+          b.onclick = () => {
+            const cell = document.getElementById("st-" + b.dataset.i);
+            cell.textContent =
+              b.dataset.act === "gone"
+                ? "törölve, az idő újra szabad"
+                : {
+                    confirmed: "jóváhagyva",
+                    denied: "elutasítva, az idő szabad",
+                    completed: "teljesített",
+                  }[b.dataset.act];
+          };
+        });
+      }
 
-function draw() {
-  const fn = routes[path()] || home;
-  fn();
-}
-window.addEventListener("hashchange", draw);
-draw();
-</script>
-</body>
+      function draw() {
+        const fn = routes[path()] || home;
+        fn();
+      }
+      window.addEventListener("hashchange", draw);
+      draw();
+    </script>
+  </body>
 </html>
