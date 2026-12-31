@@ -69,6 +69,7 @@ flowchart TB
 - Services depend on repository interfaces. They do not import a database driver.
 - The process wires the PostgreSQL adapter at startup.
 - The web app and the API share Zod schemas for every request and response that crosses the network.
+- Booking and the student portal are feature flags. Visible copy goes through translation catalogs, Hungarian first.
 
 In production the SPA and the API share one origin: `/` for the app, `/api` for Fastify. The session cookie stays first-party.
 

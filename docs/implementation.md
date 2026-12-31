@@ -11,6 +11,8 @@ Monorepo, pnpm workspaces, Node.js 20 or newer.
 | Web | React 19, TypeScript, Vite, React Router |
 | Server state | TanStack Query |
 | Validation | Zod schemas shared by web and API |
+| Copy | i18next and react-i18next. Hungarian ships first. Other languages are added as catalogs |
+| Feature flags | Environment flags for booking and the student portal, read by the API and the web app |
 | Styling | Tailwind. Landing tokens follow the sample: dark purple-gray gradient, centered hero, three cards. Booking is a week of time chips |
 | API | Node.js, TypeScript, Fastify |
 | Passwords | Argon2id |
@@ -24,13 +26,41 @@ Monorepo, pnpm workspaces, Node.js 20 or newer.
 evbt/
   apps/web/             React application
   apps/api/             Fastify application and domain services
-  packages/shared/      Zod schemas, DTOs, slot generation, repository interfaces
+  packages/shared/      Zod schemas, DTOs, slot generation, repository interfaces, feature-flag types
+  packages/i18n/        Message catalogs and the i18next setup
   packages/db/          Drizzle schema, SQL migration, PostgreSQL adapter
   docker-compose.yml    Local PostgreSQL
   docs/                 Functionality, plan, implementation
 ```
 
 `apps/api` composes the adapter at startup. Domain services import interfaces from `packages/shared` and never import Drizzle or a driver.
+
+## Feature flags
+
+Booking and the student portal can be switched off without removing the code. The flags live in the environment and are the same on the API and the web app.
+
+| Flag | Default | When off |
+| --- | --- | --- |
+| `FEATURE_BOOKING` | `true` | Hide **Időpont**, `/book`, and the free-conversation booking link. Booking, cancel, reschedule, availability, and reservation admin routes return `404`. |
+| `FEATURE_STUDENT_PORTAL` | `true` | Hide **Tanulói oldal** and `/portal`. Student login, student creation, exercises, assignments, and submissions return `404`. Teacher login and the rest of admin stay available. |
+
+The two flags are independent. Booking can ship while the portal stays off. The portal can ship while booking stays off; the portal then omits lesson requests and the link to `/book`.
+
+`GET /api/config` is public and returns the active flags and the default locale. The web app loads that once at startup, then hides routes and navigation from the result. A hidden page redirects to `/`. The API still checks the same flags on every matching route, so a closed feature cannot be reached by calling the URL directly.
+
+Teacher admin follows the flags: availability and reservations appear only when booking is on; students, exercises, and submissions appear only when the student portal is on. Contact messages stay available either way.
+
+## Translations
+
+Visible copy is not written into components. Each string has a key in `packages/i18n`. The first catalog is Hungarian, matching the current pages. A later language is a second catalog with the same keys.
+
+- `i18next` holds the catalogs. `react-i18next` reads them in the web app.
+- The default locale is `hu`. `DEFAULT_LOCALE` can change that. The first build does not need a language switcher.
+- Dates and times still use `Europe/Budapest`. The translation layer formats the labels around those times.
+- API errors stay machine codes plus a stable message key. The web app translates the key. Emails use the same keys, starting with the Hungarian catalog.
+- Exercise content written by the teacher stays in the language the teacher entered. Only the surrounding UI chrome is translated.
+
+Add a language by adding a catalog and, later, a switcher. Do not fork pages per language.
 
 ```mermaid
 flowchart TB
@@ -169,6 +199,7 @@ interface UserRepository {
 | Method | Path | Who |
 | --- | --- | --- |
 | `GET` | `/api/health` | anyone |
+| `GET` | `/api/config` | anyone |
 | `POST` | `/api/contact` | anyone |
 | `GET` | `/api/booking/slots` | anyone |
 | `POST` | `/api/booking/reservations` | visitor, or a signed-in student |
@@ -211,6 +242,8 @@ Each of request, cancel, reschedule, approve, and deny calls `Notifier` twice: o
 
 Login failures use one message for unknown email and wrong password. A student with `mustChangePassword` may call only `/api/auth/me`, `/api/auth/change-password`, and `/api/auth/logout`.
 
+Booking routes answer only when `FEATURE_BOOKING` is on. Portal, student, exercise, and submission routes answer only when `FEATURE_STUDENT_PORTAL` is on. A closed route returns `404`. `GET /api/config` returns `{ "features": { "booking": true, "studentPortal": true }, "defaultLocale": "hu" }` with the current values.
+
 ## Auth and seed
 
 - Cookie name `evbt_session`. The raw token is 32 random bytes. The database stores its SHA-256 hash. Cookie flags: `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` in production.
@@ -230,6 +263,9 @@ PORT=3000
 PUBLIC_BASE_URL=http://localhost:5173
 SMTP_URL=
 MEDIA_DIR=./data/media
+FEATURE_BOOKING=true
+FEATURE_STUDENT_PORTAL=true
+DEFAULT_LOCALE=hu
 ```
 
 `SESSION_SECRET` is reserved for signing if the cookie format grows. The session token itself is random.
@@ -271,13 +307,13 @@ Store name, email, lesson times, answers, and pronunciation recordings. The teac
 
 ## Build sequence
 
-1. Scaffold the pnpm workspace, TypeScript project references, Docker Compose, shared Zod package, Fastify health route, and the React route shell.
+1. Scaffold the pnpm workspace, TypeScript project references, Docker Compose, shared Zod package, feature flags, i18n catalogs, Fastify health and config routes, and the React route shell.
 2. Add the Drizzle schema, SQL migration including the exclusion constraint, repository implementations, and admin seed.
-3. Build the landing page from the first sample note and `POST /api/contact`.
-4. Build settings, availability, the week grid, visitor and student requests, cancel, reschedule, the notifier, and the admin actions approve, deny, delete, and complete.
-5. Build login, logout, student creation, forced password change, and role guards.
-6. Build exercise draft, publish, assign, the `explanation`, `speak_line`, and `short_text` renderers, recording upload through `MediaStore`, draft save, and submit.
-7. Replace the hero placeholder when the center line is chosen.
+3. Build the landing page from the first sample note and `POST /api/contact`. Put every visible string in the Hungarian catalog.
+4. Build settings, availability, the week grid, visitor and student requests, cancel, reschedule, the notifier, and the admin actions approve, deny, delete, and complete. Gate this work with `FEATURE_BOOKING`.
+5. Build login, logout, student creation, forced password change, and role guards. Student accounts stay behind `FEATURE_STUDENT_PORTAL`. Teacher login stays available.
+6. Build exercise draft, publish, assign, the `explanation`, `speak_line`, and `short_text` renderers, recording upload through `MediaStore`, draft save, and submit. Gate this work with `FEATURE_STUDENT_PORTAL`.
+7. Replace the hero placeholder when the center line is chosen. Add another language catalog only when that copy exists.
 
 Run locally, after the scaffold exists:
 
