@@ -995,8 +995,8 @@
 
           const sheetIn = range(progress, 0.45, 0.65);
           sheet.style.transform = `translateY(${mix(100, 0, sheetIn)}%)`;
-          const phoneIn = range(progress, 0.68, 0.9);
-          phone.style.opacity = String(range(progress, 0.65, 0.72));
+          const phoneIn = range(progress, 0.5, 0.82);
+          phone.style.opacity = String(range(progress, 0.5, 0.78));
           phone.style.transform = `translateY(${mix(80, 0, phoneIn)}px) scale(${mix(0.86, 1, phoneIn)})`;
         };
 
@@ -1028,9 +1028,9 @@
         const starts = [
           [0, 56],
           [0, 48],
-          [-40, 108],
-          [-28, 116],
-          [40, 108],
+          [-28, 260],
+          [-18, 290],
+          [28, 260],
         ];
 
         const paint = () => {
